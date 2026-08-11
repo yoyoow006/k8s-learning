@@ -1296,3 +1296,14 @@ Istio 的学习曲线确实陡峭，但它的核心价值——**让开发者只
 ---
 
 *本文是「从零开始学 Kubernetes」系列第 33 篇，适合已经掌握 K8s 基础（Pod、Service、Ingress、Helm）的读者。*
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

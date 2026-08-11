@@ -106,6 +106,31 @@ def module_index_md(module_title: str, entries) -> str:
     return "\n".join(lines) + "\n"
 
 
+# 公众号名称（文末关注卡片）
+WECHAT_ACCOUNT = "玥哲"
+
+
+def article_footer() -> str:
+    """完整版文章末尾的「关注公众号」卡片（Markdown）。
+
+    占位篇与模块首页不加。整体包在一个 md_in_html 的 div 里，图片用
+    Markdown 语法（MkDocs 自动改写路径），文字居中由 stylesheets/extra.css
+    的 .wechat-cta 控制。
+    """
+    return f"""
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「{WECHAT_ACCOUNT}」**，获取更多 K8s 实战内容
+
+</div>
+"""
+
+
 _NUM_RE = re.compile(r"^\.?/?(\d{1,2})")
 _MD_LINK_RE = re.compile(r"\]\((?P<target>[^)#]+\.md)\)")
 
@@ -139,8 +164,9 @@ def rewrite_links(text: str, entry) -> str:
     return _MD_LINK_RE.sub(repl, text)
 
 
-def main(source_dir: Path = SOURCE_DIR_DEFAULT) -> int:
+def main(source_dir: Path = SOURCE_DIR_DEFAULT, docs_dir: Path = DOCS_DIR) -> int:
     source_dir = Path(source_dir)
+    docs_dir = Path(docs_dir)
     if not source_dir.is_dir():
         print(f"[ERROR] 源文章目录不存在：{source_dir}", file=sys.stderr)
         return 1
@@ -150,11 +176,12 @@ def main(source_dir: Path = SOURCE_DIR_DEFAULT) -> int:
     by_module = {}
     for e in MANIFEST:
         by_module.setdefault(e["module"], []).append(e)
-        dest = DOCS_DIR / target_rel(e)
+        dest = docs_dir / target_rel(e)
         dest.parent.mkdir(parents=True, exist_ok=True)
         if has_source(e, source_dir):
             content = (source_dir / e["src"]).read_text(encoding="utf-8")
             content = rewrite_links(content, e)
+            content += article_footer()
             dest.write_text(content, encoding="utf-8")
             n_full += 1
         else:
@@ -165,7 +192,7 @@ def main(source_dir: Path = SOURCE_DIR_DEFAULT) -> int:
 
     # 各模块首页
     for module, entries in by_module.items():
-        idx = DOCS_DIR / f"module-{module}" / "index.md"
+        idx = docs_dir / f"module-{module}" / "index.md"
         idx.write_text(module_index_md(MODULE_TITLES[module], entries), encoding="utf-8")
 
     print(f"[OK] 完整版 {n_full} 篇，占位 {n_placeholder} 篇")

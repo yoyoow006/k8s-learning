@@ -1383,3 +1383,14 @@ NetworkPolicy 是 K8s 网络安全的基石，核心要点：
 > 📌 **下一篇预告**：网络安全搞定了，但 Pod 本身的安全呢？容器以 root 跑合不合适？怎么限制容器的能力？SecurityContext 和 Pod Security Standards（PSA）让你的 Pod 不再裸奔。SecurityContext + PSA 实战，生产环境加固必知，下回见！
 
 > 📢 「从零开始学 Kubernetes」系列持续更新中，关注不迷路！
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

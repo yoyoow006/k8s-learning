@@ -1312,3 +1312,13 @@ kubectl label namespace production \
 > **下一篇预告：** 我们将进入 **Helm 包管理** 的世界——告别手写几百行 YAML，用 Helm Chart 一键部署复杂应用。如果你觉得管理 K8s 资源像在拼乐青，那 Helm 就是给你一个完整的拼装说明书 📦
 >
 > **系列导航：** [从零开始学 Kubernetes - 目录](../index.md)
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

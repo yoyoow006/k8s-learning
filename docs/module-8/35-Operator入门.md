@@ -1376,3 +1376,13 @@ kubectl apply -f config/samples/
 > **下一篇预告**：我们将学习 K8s 多集群管理——Karmada/Fleet 方案，跨集群应用分发和统一运维。
 
 *本文是「从零开始学 Kubernetes」系列第 35 篇。*
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

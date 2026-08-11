@@ -26,3 +26,15 @@
   outline: none;
 }
 .highlight { position: relative; }
+
+/* 文末「关注公众号」卡片 */
+.wechat-cta {
+  text-align: center;
+  margin: 2rem 0 1rem;
+}
+.wechat-cta img {
+  width: 200px;
+  max-width: 60%;
+  height: auto;
+  border-radius: 8px;
+}

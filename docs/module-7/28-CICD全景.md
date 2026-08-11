@@ -1232,3 +1232,14 @@ K8s CI/CD 的演进路线很清晰：**脚本驱动 → 模板驱动 → GitOps 
 下一篇文章，我们深入 **Helm**——K8s 的"应用商店"，学会用 Chart 一键部署任何应用。
 
 有问题欢迎在评论区交流！👋
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

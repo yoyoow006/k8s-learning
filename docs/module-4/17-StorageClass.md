@@ -601,3 +601,13 @@ allowVolumeExpansion: true    # 允许扩容
 - `volumeBindingMode: WaitForFirstConsumer`——AWS 有多个可用区，EBS 不能跨 AZ 挂载，所以必须等 Pod 调度后再在正确的 AZ 创建 EBS 卷
 - `allowVolumeExpansion: true`——gp3 支持在线扩容，打开这个选项
 - `encrypted: "true"
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

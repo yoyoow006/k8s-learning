@@ -827,3 +827,14 @@ $ kubectl edit pv nfs-pv-mysql
 ```
 
 📌 **下一篇**：PV/PVC 解决了存储的声明式管理，但还得手动创建 PV——StorageClass 让存储"按需创建"，配合 CSI 插件对接各种存储后端，生产环境必备，下篇见。
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

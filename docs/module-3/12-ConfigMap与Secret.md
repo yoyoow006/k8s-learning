@@ -1463,3 +1463,13 @@ Service 是 Pod 的「前台接待」——无论后端 Pod 怎么生灭变化�
 *📚 本系列所有文章代码示例均可在 GitHub 仓库找到：[k8s-learning](https://github.com/example/k8s-learning)*
 
 *💬 有疑问？欢迎在评论区讨论！*
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

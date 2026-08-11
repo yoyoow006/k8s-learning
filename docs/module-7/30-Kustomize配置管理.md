@@ -1540,3 +1540,14 @@ git push origin deploy/prod
 ---
 
 *（全文约 13000 字）*
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

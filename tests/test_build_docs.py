@@ -96,3 +96,29 @@ def test_rewrite_links_leaves_unchanged_internal():
     bd = load_module()
     s = "[详见](index.md)"
     assert bd.rewrite_links(s, {"module": 1}) == s
+
+
+def test_article_footer_has_qr_and_account():
+    bd = load_module()
+    footer = bd.article_footer()
+    assert "../assets/wechat-qrcode.png" in footer
+    assert bd.WECHAT_ACCOUNT in footer
+    assert "wechat-cta" in footer
+
+
+def test_main_appends_footer_only_to_complete_articles(tmp_path):
+    bd = load_module()
+    src_dir = tmp_path / "src"
+    docs_dir = tmp_path / "docs"
+    src_dir.mkdir()
+
+    full_entry = next(e for e in bd.MANIFEST if e["num"] == 1)          # 有完整版
+    placeholder_entry = next(e for e in bd.MANIFEST if e["num"] == 10)  # src=None 占位
+    (src_dir / full_entry["src"]).write_text("# 完整版正文\n", encoding="utf-8")
+
+    assert bd.main(src_dir, docs_dir) == 0
+
+    complete_out = docs_dir / bd.target_rel(full_entry)
+    placeholder_out = docs_dir / bd.target_rel(placeholder_entry)
+    assert "../assets/wechat-qrcode.png" in complete_out.read_text(encoding="utf-8")
+    assert "wechat-qrcode" not in placeholder_out.read_text(encoding="utf-8")

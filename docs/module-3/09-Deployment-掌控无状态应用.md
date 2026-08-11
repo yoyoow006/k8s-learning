@@ -986,3 +986,14 @@ Deployment 是 K8s 中最常用的工作负载资源，它通过管理 ReplicaSe
 ---
 
 *本文是「从零开始学 Kubernetes」核心资源篇系列文章的一部分。如有疑问或建议，欢迎交流讨论。*
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

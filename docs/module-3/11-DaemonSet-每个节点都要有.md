@@ -1776,3 +1776,14 @@ DaemonSet 管「每个都有」，
 ---
 
 > 📢 **「从零开始学 Kubernetes」系列持续更新中，关注不迷路！**
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

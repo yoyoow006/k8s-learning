@@ -1538,3 +1538,14 @@ kubectl get pods -n webapp-operator-system
 > - [Operator 框架](https://operatorframework.io/)
 > - [Kubebuilder 书籍](https://book.kubebuilder.io/)
 > - [Level-Triggered 和 Reconcile 的设计原理](https://hackernoon.com/level-triggered-logic-in-kubernetes-controllers-94f0a1e2f572)
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

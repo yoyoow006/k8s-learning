@@ -1990,3 +1990,13 @@ kubectl exec -n monitoring prometheus-0 -- ls -lh /prometheus/wal/
 > - [第 23 篇：K8s 监控全景——Prometheus + Grafana]()
 > - **第 24 篇：Prometheus + K8s 深度实战（本篇）**
 > - [第 25 篇：K8s 日志管理——EFK vs Loki]()（下一篇）
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>

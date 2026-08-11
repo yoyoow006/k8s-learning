@@ -870,3 +870,14 @@ env:
 ---
 
 *作者：小王 | 「从零开始学 Kubernetes」系列第 5 篇*
+
+
+---
+
+<div class="wechat-cta" markdown>
+
+![](../assets/wechat-qrcode.png)
+
+**👇 扫码关注公众号「玥哲」**，获取更多 K8s 实战内容
+
+</div>
