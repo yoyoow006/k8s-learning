@@ -70,3 +70,29 @@ def test_module_index_lists_articles():
     assert "K8s 是什么" in out
     assert "01-a.md" in out
     assert "核心概念" in out
+
+
+def test_rewrite_links_maps_jianjie_to_site_target():
+    bd = load_module()
+    text = "上一篇：[第 26 篇](26-链路追踪-Jaeger-OpenTelemetry-精简.md)"
+    out = bd.rewrite_links(text, {"module": 6})
+    assert "26-链路追踪.md" in out
+    assert "精简" not in out
+
+
+def test_rewrite_links_maps_directory_to_home():
+    bd = load_module()
+    out = bd.rewrite_links("[目录](./00-目录.md)", {"module": 5})
+    assert "../index.md" in out
+
+
+def test_rewrite_links_leaves_http():
+    bd = load_module()
+    s = "[x](https://example.com/a.md)"
+    assert bd.rewrite_links(s, {"module": 1}) == s
+
+
+def test_rewrite_links_leaves_unchanged_internal():
+    bd = load_module()
+    s = "[详见](index.md)"
+    assert bd.rewrite_links(s, {"module": 1}) == s

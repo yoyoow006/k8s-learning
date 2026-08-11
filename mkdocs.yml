@@ -57,3 +57,57 @@ extra:
 
 nav:
   - 首页: index.md
+  - 模块一·入门与核心概念:
+      - module-1/index.md
+      - 第 1 篇 · K8s 是什么？为什么需要它？: module-1/01-k8s-是什么-为什么需要它.md
+      - 第 2 篇 · K8s 核心概念速览: module-1/02-k8s-核心概念速览.md
+      - 第 3 篇 · 10 分钟搭建你的第一个 K8s 集群: module-1/03-搭建第一个集群.md
+      - 第 4 篇 · K8s 整体架构深度解析: module-1/04-架构深度解析.md
+      - 第 5 篇 · Pod：K8s 调度的最小单元: module-1/05-Pod-最小调度单元.md
+  - 模块二·核心机制:
+      - module-2/index.md
+      - 第 6 篇 · 声明式 API 与控制循环: module-2/06-声明式API与控制循环.md
+      - 第 7 篇 · 自动化编排与调度: module-2/07-自动化编排与调度.md
+      - 第 8 篇 · 网络模型：Pod 如何相互通信: module-2/08-网络模型.md
+  - 模块三·核心资源:
+      - module-3/index.md
+      - 第 9 篇 · Deployment：掌控无状态应用: module-3/09-Deployment-掌控无状态应用.md
+      - 第 10 篇 · StatefulSet：有状态应用的正确姿势: module-3/10-StatefulSet-有状态应用.md
+      - 第 11 篇 · DaemonSet：每个节点都要有: module-3/11-DaemonSet-每个节点都要有.md
+      - 第 12 篇 · ConfigMap & Secret：配置管理双剑客: module-3/12-ConfigMap与Secret.md
+      - 第 13 篇 · Service 深入：ClusterIP/NodePort/LoadBalancer: module-3/13-Service深入.md
+      - 第 14 篇 · Ingress：一个域名搞定多服务路由: module-3/14-Ingress.md
+  - 模块四·存储体系:
+      - module-4/index.md
+      - 第 15 篇 · Volume 基础：emptyDir/hostPath/nfs: module-4/15-Volume基础.md
+      - 第 16 篇 · PV & PVC：存储抽象详解: module-4/16-PV-PVC详解.md
+      - 第 17 篇 · StorageClass：动态存储按需创建 PV: module-4/17-StorageClass.md
+      - 第 18 篇 · 存储实战：MySQL/Redis 持久化部署: module-4/18-存储实战.md
+  - 模块五·安全与权限:
+      - module-5/index.md
+      - 第 19 篇 · RBAC 权限控制: module-5/19-RBAC权限控制.md
+      - 第 20 篇 · ServiceAccount 深入: module-5/20-ServiceAccount深入.md
+      - 第 21 篇 · NetworkPolicy 网络策略: module-5/21-NetworkPolicy.md
+      - 第 22 篇 · Pod 安全：SecurityContext 与 PSA: module-5/22-Pod安全.md
+  - 模块六·可观测性:
+      - module-6/index.md
+      - 第 23 篇 · 监控全景：Prometheus + Grafana: module-6/23-监控全景.md
+      - 第 24 篇 · Prometheus 实战：自定义指标与告警: module-6/24-Prometheus实战.md
+      - 第 25 篇 · 日志管理：EFK vs Loki: module-6/25-日志管理.md
+      - 第 26 篇 · 链路追踪：Jaeger/OpenTelemetry: module-6/26-链路追踪.md
+      - 第 27 篇 · 健康检查与探针：Liveness/Readiness/Startup: module-6/27-健康检查与探针.md
+  - 模块七·CI/CD 与 GitOps:
+      - module-7/index.md
+      - 第 28 篇 · CI/CD 全景：从 Jenkins 到 GitOps: module-7/28-CICD全景.md
+      - 第 29 篇 · Helm 入门到实战: module-7/29-Helm入门到实战.md
+      - 第 30 篇 · Kustomize 配置管理: module-7/30-Kustomize配置管理.md
+      - 第 31 篇 · Argo CD 实战：GitOps 部署: module-7/31-ArgoCD实战.md
+      - 第 32 篇 · 镜像全流程：构建/推送/拉取/安全扫描: module-7/32-镜像全流程.md
+  - 模块八·生态工具链:
+      - module-8/index.md
+      - 第 33 篇 · Istio 服务网格入门: module-8/33-Istio服务网格入门.md
+      - 第 34 篇 · Istio 实战：流量拆分/熔断/限流: module-8/34-Istio实战.md
+      - 第 35 篇 · Operator 入门：CRD 自定义控制器: module-8/35-Operator入门.md
+      - 第 36 篇 · 多集群管理: module-8/36-多集群管理.md
+      - 第 37 篇 · K8s 故障排查手册: module-8/37-故障排查手册.md
+  - GitHub: https://github.com/yoyoow006/k8s-learning

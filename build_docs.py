@@ -5,7 +5,7 @@ CI 不调用本脚本；它是本地开发工具。新增/补全文章后本地�
 源文章目录默认为仓库同级 ../k8s_articles。
 """
 from pathlib import Path
-import shutil
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
@@ -106,6 +106,39 @@ def module_index_md(module_title: str, entries) -> str:
     return "\n".join(lines) + "\n"
 
 
+_NUM_RE = re.compile(r"^\.?/?(\d{1,2})")
+_MD_LINK_RE = re.compile(r"\]\((?P<target>[^)#]+\.md)\)")
+
+
+def _num_to_target():
+    return {e["num"]: Path(target_rel(e)).name for e in MANIFEST}
+
+
+def rewrite_links(text: str, entry) -> str:
+    """把文章里指向源文件名（精简版/系列目录）的内部链接，改写为站点目标文件名。
+
+    规则（仅作用于本地 .md 链接，不动 http 与锚点）：
+    - 含「目录」的链接 → 站点首页 ../index.md
+    - 以篇号 NN 开头、且 NN 在 MANIFEST 中 → 改写为对应站点文件名（同模块同目录）
+    - 其余（如已正确的 index.md）保持不变
+    """
+    num_map = _num_to_target()
+
+    def repl(m):
+        target = m.group("target")
+        if "://" in target:
+            return m.group(0)
+        base = target.rsplit("/", 1)[-1]
+        if "目录" in base:
+            return "](../index.md)"
+        nm = _NUM_RE.match(base)
+        if nm and int(nm.group(1)) in num_map:
+            return f"]({num_map[int(nm.group(1))]})"
+        return m.group(0)
+
+    return _MD_LINK_RE.sub(repl, text)
+
+
 def main(source_dir: Path = SOURCE_DIR_DEFAULT) -> int:
     source_dir = Path(source_dir)
     if not source_dir.is_dir():
@@ -120,7 +153,9 @@ def main(source_dir: Path = SOURCE_DIR_DEFAULT) -> int:
         dest = DOCS_DIR / target_rel(e)
         dest.parent.mkdir(parents=True, exist_ok=True)
         if has_source(e, source_dir):
-            shutil.copyfile(source_dir / e["src"], dest)
+            content = (source_dir / e["src"]).read_text(encoding="utf-8")
+            content = rewrite_links(content, e)
+            dest.write_text(content, encoding="utf-8")
             n_full += 1
         else:
             if e.get("src"):
