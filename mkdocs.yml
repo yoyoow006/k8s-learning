@@ -46,6 +46,7 @@ markdown_extensions:
       alternate_style: true
   - toc:
       permalink: true
+      slugify: !!python/name:cjk_slugify.slugify
   - def_list
   - attr_list
   - md_in_html
