@@ -1,0 +1,28 @@
+/* 代码块下载按钮：与 Material 复制按钮并排，置于右上角 */
+.highlight > .md-download-btn {
+  position: absolute;
+  top: 0.4rem;
+  right: 2.6rem;          /* 左侧留出复制按钮位置 */
+  z-index: 1;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  color: var(--md-default-fg-color--lightest);
+  background: transparent;
+  border: none;
+  border-radius: 0.2rem;
+  cursor: pointer;
+  transition: color 0.25s, background-color 0.25s;
+}
+.highlight > .md-download-btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  display: block;
+}
+.highlight > .md-download-btn:hover,
+.highlight > .md-download-btn:focus {
+  color: var(--md-accent-fg-color);
+  background-color: var(--md-default-fg-color--lightest);
+  outline: none;
+}
+.highlight { position: relative; }
