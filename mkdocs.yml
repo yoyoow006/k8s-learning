@@ -62,6 +62,7 @@ extra_css:
   - stylesheets/extra.css
   - stylesheets/eli5.css
   - stylesheets/eli5-crypto.css
+  - stylesheets/eli5-esp32.css
 extra_javascript:
   - javascripts/filename.js
   - javascripts/code-download.js
@@ -136,3 +137,11 @@ nav:
       - 第 10 篇 · 区块链挖矿: module-9/10-区块链挖矿.md
       - 第 11 篇 · 币安 63 亿美元被盗事件: module-9/11-币安被盗事件.md
       - 第 12 篇 · 虚拟货币 vs 数字人民币: module-9/12-虚拟币vs数字人民币.md
+  - ESP32:
+      - module-10/index.md
+      - 第 1 篇 · 点亮第一盏灯: module-10/01-点亮第一盏灯.md
+      - 第 2 篇 · 连上 WiFi: module-10/02-连上WiFi.md
+      - 第 3 篇 · 接传感器看懂世界: module-10/03-接传感器看懂世界.md
+      - 第 4 篇 · 有脸有声音: module-10/04-有脸有声音.md
+      - 第 5 篇 · 毕业作品：AI 桌面宠物: module-10/05-毕业作品AI桌面宠物.md
+      - 第 6 篇 · 用 ESP32-S3 做一只桌面 AI 宠物: module-10/06-ESP32-S3桌面AI宠物.md

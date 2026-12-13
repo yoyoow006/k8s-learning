@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP5 毕业作品：AI 桌面宠物</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#0e1420; color:#e8eef7; }
+  .stage { max-width:1000px; margin:24px auto; background:#162033; border-radius:20px; padding:36px 32px; }
+  h1 { font-size:40px; color:#4fc3f7; text-align:center; }
+  .sub { text-align:center; color:#ffd54f; margin-top:10px; font-size:17px; }
+  h2 { font-size:26px; color:#19b5a3; margin-bottom:18px; }
+  p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; line-height:1.7; }
+  .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .box { background:#1d2b45; border-radius:16px; padding:22px; text-align:center; flex:1 1 200px; max-width:280px; }
+  .box .ico { font-size:54px; }
+  .box .t { font-size:19px; font-weight:bold; margin:10px 0 6px; }
+  .box .d { font-size:14px; color:#9fb3cc; line-height:1.6; }
+  pre { background:#0a101c; border-radius:12px; padding:20px 24px; font-family:Menlo,Consolas,monospace; font-size:14px; line-height:1.7; color:#a5e8df; white-space:pre-wrap; }
+  pre .cm { color:#5d7397; }
+  pre .kw { color:#ffd54f; }
+  .warn { background:#3a2b20; border:2px solid #f2a83b; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#ffd54f; line-height:1.8; }
+  .ok { background:#15332b; border:2px solid #19b5a3; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#7fe8d8; line-height:1.7; }
+  svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+  .flowline { stroke-dasharray:8 6; animation:dash 1.5s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset:-28; } }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <h1>🎓 EP5：毕业作品——AI 桌面宠物</h1>
+  <p class="sub">ESP32 从入门到精通 · 最终关 —— 你说话，它指挥电脑里的 AI 干活，实时汇报</p>
+</div>
+
+<div class="stage">
+  <h2>🗺️ 全局架构：一条完整的闭环</h2>
+  <svg viewBox="0 0 900 400" width="900">
+    <defs>
+      <marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#4fc3f7"/>
+      </marker>
+    </defs>
+    <g transform="translate(60,90)">
+      <circle cx="40" cy="40" r="42" fill="#2e5c8a"/>
+      <text x="40" y="52" text-anchor="middle" font-size="36">🧑</text>
+      <text x="40" y="115" text-anchor="middle" font-size="16" fill="#e8eef7" font-weight="bold">你</text>
+    </g>
+    <g transform="translate(320,70)">
+      <circle cx="90" cy="60" r="62" fill="#19b5a3"/>
+      <circle cx="70" cy="48" r="11" fill="#0e1420"/><circle cx="110" cy="48" r="11" fill="#0e1420"/>
+      <circle cx="73" cy="51" r="4" fill="#fff"/><circle cx="113" cy="51" r="4" fill="#fff"/>
+      <path d="M70 84 Q90 100 110 84" stroke="#0e1420" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <text x="90" y="160" text-anchor="middle" font-size="16" fill="#e8eef7" font-weight="bold">桌面宠物 ESP32</text>
+      <text x="90" y="185" text-anchor="middle" font-size="13" fill="#9fb3cc">耳朵(麦) + 脸(屏) + 嘴(喇叭)</text>
+    </g>
+    <g transform="translate(640,70)">
+      <rect x="0" y="0" rx="14" width="200" height="120" fill="#2a7ab0"/>
+      <text x="100" y="50" text-anchor="middle" font-size="40">💻</text>
+      <text x="100" y="92" text-anchor="middle" font-size="17" fill="#fff" font-weight="bold">AI Agent</text>
+      <text x="100" y="150" text-anchor="middle" font-size="16" fill="#e8eef7" font-weight="bold">电脑里的 AI 助手</text>
+      <text x="100" y="175" text-anchor="middle" font-size="13" fill="#9fb3cc">写代码/查资料/发消息…</text>
+    </g>
+    <line class="flowline" x1="150" y1="130" x2="300" y2="130" stroke="#4fc3f7" stroke-width="4" marker-end="url(#ah)"/>
+    <text x="225" y="115" text-anchor="middle" font-size="14" fill="#7fd0ff">🎤 说话</text>
+    <line class="flowline" x1="480" y1="130" x2="630" y2="130" stroke="#4fc3f7" stroke-width="4" marker-end="url(#ah)"/>
+    <text x="555" y="115" text-anchor="middle" font-size="14" fill="#7fd0ff">① WiFi 下命令</text>
+    <path class="flowline" d="M740,230 L740,310 L410,310 L410,230" stroke="#ffd54f" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+    <text x="575" y="345" text-anchor="middle" font-size="14" fill="#ffd54f">② 实时回传进度 → 宠物表情/屏幕跟着变</text>
+    <text x="90" y="345" text-anchor="middle" font-size="13" fill="#5d7397">中间还串着 EP4 的云端语音识别</text>
+  </svg>
+  <p class="hint">前四关的技能全用上了：<strong>麦克风(EP4) + WiFi(HTTP, EP2) + OLED表情(EP4) + 喇叭(EP4)</strong></p>
+</div>
+
+<div class="stage">
+  <h2>🧩 第一步：电脑侧的 AI Agent 接口</h2>
+  <p class="hint" style="margin-top:0;">先在电脑上搭一个<strong>极简任务接口</strong>（Python，20 行）——它就是 AI Agent 的"电话总机"：</p>
+  <pre><span class="cm"># agent_server.py —— 电脑上运行</span>
+<span class="kw">from</span> flask <span class="kw">import</span> Flask, request, jsonify
+app = Flask(__name__)
+tasks = {}
+
+<span class="kw">def</span> run_agent_async(tid, text):
+    <span class="cm"># 后台线程里调用 CLI Agent（不阻塞接口）</span>
+    <span class="kw">import</span> threading, subprocess
+    <span class="kw">def</span> work():
+        <span class="kw">try</span>:
+            <span class="cm"># 方式一：Claude Code CLI（-p 非交互模式）</span>
+            r = subprocess.run(
+                [<span class="kw">"claude"</span>, <span class="kw">"-p"</span>, text, <span class="kw">"--output-format"</span>, <span class="kw">"text"</span>],
+                capture_output=True, text=True, timeout=600)
+            <span class="cm"># 方式二：Codex CLI（换成这行即可）</span>
+            <span class="cm"># r = subprocess.run(["codex", "exec", text],</span>
+            <span class="cm">#     capture_output=True, text=True, timeout=600)</span>
+            tasks[tid][<span class="kw">"result"</span>] = r.stdout[-2000:]  <span class="cm"># 截取尾部防超长</span>
+        <span class="kw">except</span> Exception as e:
+            tasks[tid][<span class="kw">"result"</span>] = <span class="kw">f"error: {e}"</span>
+        tasks[tid][<span class="kw">"status"</span>] = <span class="kw">"done"</span>
+    threading.Thread(target=work, daemon=True).start()
+
+<span class="kw">@app.route</span>(<span class="kw">"/task"</span>, methods=[<span class="kw">"POST"</span>])
+<span class="kw">def</span> new_task():
+    <span class="cm"># 宠物发来文字指令 → 交给 AI Agent 执行</span>
+    text = request.json[<span class="kw">"text"</span>]           <span class="cm"># 例:"帮我写周报"</span>
+    tid = str(len(tasks))
+    tasks[tid] = {<span class="kw">"status"</span>: <span class="kw">"working"</span>, <span class="kw">"result"</span>: <span class="kw">None</span>}
+    run_agent_async(tid, text)   <span class="cm"># 后台线程里调 claude -p / codex exec</span>
+    <span class="kw">return</span> jsonify({<span class="kw">"task_id"</span>: tid})
+
+<span class="kw">@app.route</span>(<span class="kw">"/status/&lt;tid&gt;"</span>)
+<span class="kw">def</span> status(tid):                          <span class="cm"># 宠物轮询进度</span>
+    <span class="kw">return</span> jsonify(tasks.get(tid, {<span class="kw">"status"</span>: <span class="kw">"unknown"</span>}))
+
+app.run(host=<span class="kw">"0.0.0.0"</span>, port=5000)       <span class="cm"># 局域网可访问</span></pre>
+  <div class="ok">✅ <strong>Claude Code</strong>：npm install -g @anthropic-ai/claude-code，终端跑一次登录授权<br>✅ <strong>Codex CLI</strong>：npm install -g @openai/codex，codex login 授权<br>两者装好任意一个，总机就能真的干活：改代码、写周报、查资料都行</div>
+</div>
+
+<div class="stage">
+  <h2>🔗 第二步：宠物侧的三段循环</h2>
+  <p class="hint" style="margin-top:0;">ESP32 上把前几关的代码拼成主循环，核心逻辑一屏装得下：</p>
+  <pre><span class="kw">void loop</span>() {
+  <span class="cm">// ① 听：录音 → 云端语音识别 → 文字（EP4）</span>
+  String text = listenAndRecognize();
+
+  <span class="cm">// ② 说：把文字发给电脑上的 Agent 总机（EP2 的 HTTP）</span>
+  http.begin(<span class="kw">"http://192.168.1.100:5000/task"</span>);
+  http.POST(<span class="kw">"{\"text\":\""</span> + text + <span class="kw">"\"}"</span>);
+  String tid = parseTaskId(http.getString());
+
+  <span class="cm">// ③ 演：轮询进度 → 表情/屏幕实时变化（EP4 的脸）</span>
+  <span class="kw">while</span> (true) {
+    String st = getJSON(<span class="kw">"http://192.168.1.100:5000/status/"</span> + tid);
+    <span class="kw">if</span>      (st == <span class="kw">"working"</span>) drawFace(THINKING);  <span class="cm">// 🤔 滚动进度</span>
+    <span class="kw">else if</span> (st == <span class="kw">"done"</span>)   { drawFace(HAPPY); speak(<span class="kw">"搞定啦"</span>); <span class="kw">break</span>; }  <span class="cm">// 🎉</span>
+    delay(1000);
+  }
+}</pre>
+  <div class="ok">✅ 烧录完成。现在对桌宠说「<strong>帮我写周报</strong>」：它眼睛一亮 → 屏幕滚动"working…" → AI 写完 → 它咧嘴笑并说"搞定啦" 🎉</div>
+</div>
+
+<div class="stage">
+  <h2>🎭 实时反馈的三种演法</h2>
+  <div class="grid">
+    <div class="box"><div class="ico">😀</div><div class="t">收到任务</div><div class="d">眼睛一亮 + "叮"一声<br>喇叭复读指令确认</div></div>
+    <div class="box"><div class="ico">🤔</div><div class="t">AI 干活中</div><div class="d">屏幕滚动进度点<br>眼睛左右张望动画</div></div>
+    <div class="box"><div class="ico">🎉</div><div class="t">任务完成</div><div class="d">咧嘴笑 + 撒花动画<br>喇叭播报结果摘要</div></div>
+  </div>
+  <div class="warn">⚠️ 三个实战坑：<br>1️⃣ 电脑和宠物必须<strong>同一局域网</strong>，先用手机 ping 一下电脑 IP<br>2️⃣ 轮询别太密（<strong>≥1 秒</strong>），否则 HTTP 请求堆起来会卡死<br>3️⃣ Agent 执行时间不定，加<strong>超时保护</strong>（如 5 分钟没完成就画"困了"表情）</div>
+</div>
+
+<div class="stage">
+  <h2>🎓 毕业总结：五关全图</h2>
+  <div class="grid">
+    <div class="box"><div class="ico">💡</div><div class="t">EP1 点灯</div><div class="d">环境+烧录+PWM<br>硬件入门</div></div>
+    <div class="box"><div class="ico">📶</div><div class="t">EP2 WiFi</div><div class="d">联网+HTTP<br>通信基础</div></div>
+    <div class="box"><div class="ico">🌡️</div><div class="t">EP3 传感器</div><div class="d">数字/模拟<br>感知世界</div></div>
+    <div class="box"><div class="ico">🗣️</div><div class="t">EP4 语音屏幕</div><div class="d">脸+耳朵+嘴<br>交互能力</div></div>
+    <div class="box"><div class="ico">🏆</div><div class="t">EP5 毕业作品</div><div class="d">指挥电脑 AI<br>实时反馈闭环</div></div>
+  </div>
+  <p class="hint">你已经能独立做出会听、会说、会联网、会指挥 AI 的桌面伙伴了。<br>进阶方向：加舵机让它转头 · 换 ESP32-S3 本地跑语音 · 接 OpenClaw 让 Agent 能力无限扩展 🐾<br><strong>系列完结，感谢追更！</strong></p>
+</div>
+
+</body>
+</html>

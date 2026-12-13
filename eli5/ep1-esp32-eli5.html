@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP1 点亮第一盏灯</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#0e1420; color:#e8eef7; }
+  .stage { max-width:1000px; margin:24px auto; background:#162033; border-radius:20px; padding:36px 32px; }
+  h1 { font-size:40px; color:#4fc3f7; text-align:center; }
+  .sub { text-align:center; color:#ffd54f; margin-top:10px; font-size:17px; }
+  h2 { font-size:26px; color:#19b5a3; margin-bottom:18px; }
+  p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; }
+  .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .box { background:#1d2b45; border-radius:16px; padding:22px; text-align:center; flex:1 1 200px; max-width:280px; }
+  .box .ico { font-size:54px; }
+  .box .t { font-size:19px; font-weight:bold; margin:10px 0 6px; }
+  .box .d { font-size:14px; color:#9fb3cc; line-height:1.6; }
+  .steps { display:flex; align-items:stretch; justify-content:center; gap:0; flex-wrap:wrap; }
+  .step { background:#1d2b45; border-radius:14px; padding:18px 14px; text-align:center; width:190px; margin:8px; }
+  .step .n { display:inline-block; width:34px; height:34px; line-height:34px; border-radius:50%; background:#19b5a3; color:#0e1420; font-weight:bold; font-size:18px; margin-bottom:8px; }
+  .step .t { font-size:17px; font-weight:bold; margin-bottom:6px; }
+  .step .d { font-size:13px; color:#9fb3cc; line-height:1.6; }
+  .arrow { font-size:30px; color:#4fc3f7; align-self:center; margin:8px 0; }
+  code { background:#0d2137; color:#7fd0ff; padding:2px 8px; border-radius:6px; font-family:Menlo,Consolas,monospace; font-size:13px; }
+  pre { background:#0a101c; border-radius:12px; padding:20px 24px; font-family:Menlo,Consolas,monospace; font-size:15px; line-height:1.7; color:#a5e8df; white-space:pre-wrap; }
+  pre .cm { color:#5d7397; }
+  pre .kw { color:#ffd54f; }
+  .warn { background:#3a2b20; border:2px solid #f2a83b; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#ffd54f; }
+  .num { display:flex; align-items:center; gap:18px; margin-top:14px; }
+  .num .big { font-size:44px; font-weight:bold; color:#19b5a3; min-width:110px; text-align:center; }
+  svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <h1>💡 EP1：点亮第一盏灯</h1>
+  <p class="sub">ESP32 从入门到精通 · 第 1 关 / 共 5 关 —— 点灯是所有硬件开发的「Hello World」</p>
+</div>
+
+<div class="stage">
+  <h2>🛒 第一步：30 元购物车</h2>
+  <div class="grid">
+    <div class="box"><div class="ico">🔌</div><div class="t">ESP32 开发板 ×1</div><div class="d">十几块钱<br>选 DevKitC / WROOM-32<br>认准<strong>带数据线</strong>的套装</div></div>
+    <div class="box"><div class="ico">🔗</div><div class="t">数据线 ×1</div><div class="d">⚠️ 充电线 ≠ 数据线<br>能传文件才算数<br>这是第一个大坑</div></div>
+    <div class="box"><div class="ico">💻</div><div class="t">电脑 ×1</div><div class="d">Win / Mac / Linux<br>都能用</div></div>
+  </div>
+  <p class="hint">不用面包板、不用电阻 —— 第一课点的是<strong>板载 LED</strong>，板上自带</p>
+</div>
+
+<div class="stage">
+  <h2>🛠️ 第二步：5 分钟装好 Arduino IDE</h2>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div class="t">装 IDE</div><div class="d">arduino.cc 下载 2.x<br>一路下一步</div></div>
+    <div class="arrow">➜</div>
+    <div class="step"><span class="n">2</span><div class="t">填网址</div><div class="d">Preferences 里加<br>ESP32 板卡源</div></div>
+    <div class="arrow">➜</div>
+    <div class="step"><span class="n">3</span><div class="t">装板卡</div><div class="d">Boards Manager<br>搜 esp32 安装</div></div>
+    <div class="arrow">➜</div>
+    <div class="step"><span class="n">4</span><div class="t">选串口</div><div class="d">插上板子<br>Board 选 ESP32<br>Port 选串口</div></div>
+  </div>
+  <div class="warn">⚠️ Port 里空的？= 缺驱动。板子是 CH340 就搜「CH340 驱动」装一下，80% 新手会撞上这个坑</div>
+</div>
+
+<div class="stage">
+  <h2>⚡ 第三步：10 行代码点亮它</h2>
+  <pre><span class="kw">void setup</span>() {
+  <span class="kw">pinMode</span>(2, OUTPUT);      <span class="cm">// 引脚2设为输出模式</span>
+}
+
+<span class="kw">void loop</span>() {
+  <span class="kw">digitalWrite</span>(2, HIGH);   <span class="cm">// 开灯 💡</span>
+  <span class="kw">delay</span>(1000);             <span class="cm">// 等1秒</span>
+  <span class="kw">digitalWrite</span>(2, LOW);    <span class="cm">// 关灯</span>
+  <span class="kw">delay</span>(1000);             <span class="cm">// 再等1秒</span>
+}</pre>
+  <div class="num"><div class="big">setup()</div><div>开机跑一次<br>做准备工作</div></div>
+  <div class="num"><div class="big">loop()</div><div>循环跑 forever<br>闪灯逻辑全在这</div></div>
+  <div class="warn">⚠️ 卡在 Connecting... 不动？<strong>按住板上 BOOT 键不放</strong>，开始写入再松手 —— 第二个大坑</div>
+</div>
+
+<div class="stage">
+  <h2>🌬️ 升级：呼吸灯（PWM）</h2>
+  <p class="hint" style="margin-top:0;">灯不是"真的变暗"，而是每秒开关 5000 次 —— 开得久就亮，开得短就暗</p>
+  <svg viewBox="0 0 900 260" width="900">
+    <text x="450" y="30" text-anchor="middle" font-size="16" fill="#e8eef7">开得久 = 亮 💡</text>
+    <rect x="120" y="50" width="560" height="60" fill="none"/>
+    <path d="M120,80 h90 v-25 h90 v25 h90 v-25 h90 v25 h90 v-25 h110" stroke="#ffd54f" stroke-width="5" fill="none"/>
+    <line x1="120" y1="55" x2="830" y2="55" stroke="#3a4a66" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="450" y="130" text-anchor="middle" font-size="16" fill="#e8eef7">开得短 = 暗 🌙</text>
+    <path d="M120,190 h25 v-25 h90 v25 h25 v-25 h90 v25 h25 v-25 h90 v25 h25 v-25 h90 v25 h25 v-25 h185" stroke="#7fd0ff" stroke-width="5" fill="none"/>
+    <line x1="120" y1="165" x2="830" y2="165" stroke="#3a4a66" stroke-width="2" stroke-dasharray="6 6"/>
+  </svg>
+  <pre><span class="kw">void setup</span>() {
+  <span class="kw">ledcAttach</span>(2, 5000, 8);  <span class="cm">// 5kHz频率，8位精度(0~255)</span>
+}
+
+<span class="kw">void loop</span>() {
+  <span class="kw">for</span> (int i = 0; i &lt;= 255; i++) { <span class="cm">// 渐亮</span>
+    <span class="kw">ledcWrite</span>(2, i); <span class="kw">delay</span>(5);
+  }
+  <span class="kw">for</span> (int i = 255; i &gt;= 0; i--) { <span class="cm">// 渐暗</span>
+    <span class="kw">ledcWrite</span>(2, i); <span class="kw">delay</span>(5);
+  }
+}</pre>
+</div>
+
+<div class="stage">
+  <h2>📦 本关收获 & 下一关</h2>
+  <div class="grid">
+    <div class="box"><div class="ico">🧱</div><div class="t">程序结构</div><div class="d">setup 一次<br>loop 永循环</div></div>
+    <div class="box"><div class="ico">🎛️</div><div class="t">引脚控制</div><div class="d">pinMode / digitalWrite<br>输出高低电平</div></div>
+    <div class="box"><div class="ico">〰️</div><div class="t">PWM</div><div class="d">ledcAttach / ledcWrite<br>数字引脚出模拟效果</div></div>
+    <div class="box"><div class="ico">🕳️</div><div class="t">两个坑</div><div class="d">充电线≠数据线<br>卡住按 BOOT</div></div>
+  </div>
+  <p class="hint">🏆 灯亮了 = 环境通了、烧录成了。下一关 <strong>EP2：连 WiFi 上网</strong>，宠物指挥 AI 的前提 · 关注不迷路 🐾</p>
+</div>
+
+</body>
+</html>

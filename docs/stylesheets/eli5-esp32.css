@@ -1,0 +1,178 @@
+/* 本文件由 convert_eli5.py 从 eli5/ 各源文件 <style> 自动生成。
+
+   ESP32 系列每篇样式有独立差异，按 .eli5-esp32.eli5-eNN 逐篇隔离；
+
+   @keyframes 名称带命名空间前缀，避免与其它文章同名动画冲突。 */
+
+.eli5-esp32 { border-radius: 14px; overflow: hidden; margin: 1.5em 0; }
+
+/* 第 1 篇 · 点亮第一盏灯 */
+
+.eli5-esp32.eli5-e01 * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.eli5-esp32.eli5-e01 { background:#0e1420; color:#e8eef7; }
+.eli5-esp32.eli5-e01 .stage { max-width:1000px; margin:24px auto; background:#162033; border-radius:20px; padding:36px 32px; }
+.eli5-esp32.eli5-e01 h1 { font-size:40px; color:#4fc3f7; text-align:center; }
+.eli5-esp32.eli5-e01 .sub { text-align:center; color:#ffd54f; margin-top:10px; font-size:17px; }
+.eli5-esp32.eli5-e01 h2 { font-size:26px; color:#19b5a3; margin-bottom:18px; }
+.eli5-esp32.eli5-e01 p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; }
+.eli5-esp32.eli5-e01 .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+.eli5-esp32.eli5-e01 .box { background:#1d2b45; border-radius:16px; padding:22px; text-align:center; flex:1 1 200px; max-width:280px; }
+.eli5-esp32.eli5-e01 .box .ico { font-size:54px; }
+.eli5-esp32.eli5-e01 .box .t { font-size:19px; font-weight:bold; margin:10px 0 6px; }
+.eli5-esp32.eli5-e01 .box .d { font-size:14px; color:#9fb3cc; line-height:1.6; }
+.eli5-esp32.eli5-e01 .steps { display:flex; align-items:stretch; justify-content:center; gap:0; flex-wrap:wrap; }
+.eli5-esp32.eli5-e01 .step { background:#1d2b45; border-radius:14px; padding:18px 14px; text-align:center; width:190px; margin:8px; }
+.eli5-esp32.eli5-e01 .step .n { display:inline-block; width:34px; height:34px; line-height:34px; border-radius:50%; background:#19b5a3; color:#0e1420; font-weight:bold; font-size:18px; margin-bottom:8px; }
+.eli5-esp32.eli5-e01 .step .t { font-size:17px; font-weight:bold; margin-bottom:6px; }
+.eli5-esp32.eli5-e01 .step .d { font-size:13px; color:#9fb3cc; line-height:1.6; }
+.eli5-esp32.eli5-e01 .arrow { font-size:30px; color:#4fc3f7; align-self:center; margin:8px 0; }
+.eli5-esp32.eli5-e01 code { background:#0d2137; color:#7fd0ff; padding:2px 8px; border-radius:6px; font-family:Menlo,Consolas,monospace; font-size:13px; }
+.eli5-esp32.eli5-e01 pre { background:#0a101c; border-radius:12px; padding:20px 24px; font-family:Menlo,Consolas,monospace; font-size:15px; line-height:1.7; color:#a5e8df; white-space:pre-wrap; }
+.eli5-esp32.eli5-e01 pre .cm { color:#5d7397; }
+.eli5-esp32.eli5-e01 pre .kw { color:#ffd54f; }
+.eli5-esp32.eli5-e01 .warn { background:#3a2b20; border:2px solid #f2a83b; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#ffd54f; }
+.eli5-esp32.eli5-e01 .num { display:flex; align-items:center; gap:18px; margin-top:14px; }
+.eli5-esp32.eli5-e01 .num .big { font-size:44px; font-weight:bold; color:#19b5a3; min-width:110px; text-align:center; }
+.eli5-esp32.eli5-e01 svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+
+/* 第 2 篇 · 连上 WiFi */
+
+.eli5-esp32.eli5-e02 * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.eli5-esp32.eli5-e02 { background:#0e1420; color:#e8eef7; }
+.eli5-esp32.eli5-e02 .stage { max-width:1000px; margin:24px auto; background:#162033; border-radius:20px; padding:36px 32px; }
+.eli5-esp32.eli5-e02 h1 { font-size:40px; color:#4fc3f7; text-align:center; }
+.eli5-esp32.eli5-e02 .sub { text-align:center; color:#ffd54f; margin-top:10px; font-size:17px; }
+.eli5-esp32.eli5-e02 h2 { font-size:26px; color:#19b5a3; margin-bottom:18px; }
+.eli5-esp32.eli5-e02 p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; line-height:1.7; }
+.eli5-esp32.eli5-e02 .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+.eli5-esp32.eli5-e02 .box { background:#1d2b45; border-radius:16px; padding:22px; text-align:center; flex:1 1 200px; max-width:280px; }
+.eli5-esp32.eli5-e02 .box .ico { font-size:54px; }
+.eli5-esp32.eli5-e02 .box .t { font-size:19px; font-weight:bold; margin:10px 0 6px; }
+.eli5-esp32.eli5-e02 .box .d { font-size:14px; color:#9fb3cc; line-height:1.6; }
+.eli5-esp32.eli5-e02 pre { background:#0a101c; border-radius:12px; padding:20px 24px; font-family:Menlo,Consolas,monospace; font-size:15px; line-height:1.7; color:#a5e8df; white-space:pre-wrap; }
+.eli5-esp32.eli5-e02 pre .cm { color:#5d7397; }
+.eli5-esp32.eli5-e02 pre .kw { color:#ffd54f; }
+.eli5-esp32.eli5-e02 .warn { background:#3a2b20; border:2px solid #f2a83b; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#ffd54f; line-height:1.7; }
+.eli5-esp32.eli5-e02 .ok { background:#15332b; border:2px solid #19b5a3; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#7fe8d8; line-height:1.7; }
+.eli5-esp32.eli5-e02 svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+
+/* 第 3 篇 · 接传感器看懂世界 */
+
+.eli5-esp32.eli5-e03 * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.eli5-esp32.eli5-e03 { background:#0e1420; color:#e8eef7; }
+.eli5-esp32.eli5-e03 .stage { max-width:1000px; margin:24px auto; background:#162033; border-radius:20px; padding:36px 32px; }
+.eli5-esp32.eli5-e03 h1 { font-size:40px; color:#4fc3f7; text-align:center; }
+.eli5-esp32.eli5-e03 .sub { text-align:center; color:#ffd54f; margin-top:10px; font-size:17px; }
+.eli5-esp32.eli5-e03 h2 { font-size:26px; color:#19b5a3; margin-bottom:18px; }
+.eli5-esp32.eli5-e03 p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; line-height:1.7; }
+.eli5-esp32.eli5-e03 .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+.eli5-esp32.eli5-e03 .box { background:#1d2b45; border-radius:16px; padding:22px; text-align:center; flex:1 1 180px; max-width:280px; }
+.eli5-esp32.eli5-e03 .box .ico { font-size:54px; }
+.eli5-esp32.eli5-e03 .box .t { font-size:19px; font-weight:bold; margin:10px 0 6px; }
+.eli5-esp32.eli5-e03 .box .d { font-size:14px; color:#9fb3cc; line-height:1.6; }
+.eli5-esp32.eli5-e03 pre { background:#0a101c; border-radius:12px; padding:20px 24px; font-family:Menlo,Consolas,monospace; font-size:15px; line-height:1.7; color:#a5e8df; white-space:pre-wrap; }
+.eli5-esp32.eli5-e03 pre .cm { color:#5d7397; }
+.eli5-esp32.eli5-e03 pre .kw { color:#ffd54f; }
+.eli5-esp32.eli5-e03 .warn { background:#3a2b20; border:2px solid #f2a83b; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#ffd54f; line-height:1.8; }
+.eli5-esp32.eli5-e03 .ok { background:#15332b; border:2px solid #19b5a3; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#7fe8d8; line-height:1.7; }
+.eli5-esp32.eli5-e03 svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+
+/* 第 4 篇 · 有脸有声音 */
+
+.eli5-esp32.eli5-e04 * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.eli5-esp32.eli5-e04 { background:#0e1420; color:#e8eef7; }
+.eli5-esp32.eli5-e04 .stage { max-width:1000px; margin:24px auto; background:#162033; border-radius:20px; padding:36px 32px; }
+.eli5-esp32.eli5-e04 h1 { font-size:40px; color:#4fc3f7; text-align:center; }
+.eli5-esp32.eli5-e04 .sub { text-align:center; color:#ffd54f; margin-top:10px; font-size:17px; }
+.eli5-esp32.eli5-e04 h2 { font-size:26px; color:#19b5a3; margin-bottom:18px; }
+.eli5-esp32.eli5-e04 p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; line-height:1.7; }
+.eli5-esp32.eli5-e04 .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+.eli5-esp32.eli5-e04 .box { background:#1d2b45; border-radius:16px; padding:22px; text-align:center; flex:1 1 200px; max-width:280px; }
+.eli5-esp32.eli5-e04 .box .ico { font-size:54px; }
+.eli5-esp32.eli5-e04 .box .t { font-size:19px; font-weight:bold; margin:10px 0 6px; }
+.eli5-esp32.eli5-e04 .box .d { font-size:14px; color:#9fb3cc; line-height:1.6; }
+.eli5-esp32.eli5-e04 pre { background:#0a101c; border-radius:12px; padding:20px 24px; font-family:Menlo,Consolas,monospace; font-size:15px; line-height:1.7; color:#a5e8df; white-space:pre-wrap; }
+.eli5-esp32.eli5-e04 pre .cm { color:#5d7397; }
+.eli5-esp32.eli5-e04 pre .kw { color:#ffd54f; }
+.eli5-esp32.eli5-e04 .warn { background:#3a2b20; border:2px solid #f2a83b; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#ffd54f; line-height:1.8; }
+.eli5-esp32.eli5-e04 .ok { background:#15332b; border:2px solid #19b5a3; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#7fe8d8; line-height:1.7; }
+.eli5-esp32.eli5-e04 svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+
+/* 第 5 篇 · 毕业作品：AI 桌面宠物 */
+
+.eli5-esp32.eli5-e05 * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.eli5-esp32.eli5-e05 { background:#0e1420; color:#e8eef7; }
+.eli5-esp32.eli5-e05 .stage { max-width:1000px; margin:24px auto; background:#162033; border-radius:20px; padding:36px 32px; }
+.eli5-esp32.eli5-e05 h1 { font-size:40px; color:#4fc3f7; text-align:center; }
+.eli5-esp32.eli5-e05 .sub { text-align:center; color:#ffd54f; margin-top:10px; font-size:17px; }
+.eli5-esp32.eli5-e05 h2 { font-size:26px; color:#19b5a3; margin-bottom:18px; }
+.eli5-esp32.eli5-e05 p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; line-height:1.7; }
+.eli5-esp32.eli5-e05 .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+.eli5-esp32.eli5-e05 .box { background:#1d2b45; border-radius:16px; padding:22px; text-align:center; flex:1 1 200px; max-width:280px; }
+.eli5-esp32.eli5-e05 .box .ico { font-size:54px; }
+.eli5-esp32.eli5-e05 .box .t { font-size:19px; font-weight:bold; margin:10px 0 6px; }
+.eli5-esp32.eli5-e05 .box .d { font-size:14px; color:#9fb3cc; line-height:1.6; }
+.eli5-esp32.eli5-e05 pre { background:#0a101c; border-radius:12px; padding:20px 24px; font-family:Menlo,Consolas,monospace; font-size:14px; line-height:1.7; color:#a5e8df; white-space:pre-wrap; }
+.eli5-esp32.eli5-e05 pre .cm { color:#5d7397; }
+.eli5-esp32.eli5-e05 pre .kw { color:#ffd54f; }
+.eli5-esp32.eli5-e05 .warn { background:#3a2b20; border:2px solid #f2a83b; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#ffd54f; line-height:1.8; }
+.eli5-esp32.eli5-e05 .ok { background:#15332b; border:2px solid #19b5a3; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#7fe8d8; line-height:1.7; }
+.eli5-esp32.eli5-e05 svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+.eli5-esp32.eli5-e05 .flowline { stroke-dasharray:8 6; animation:eli5_e05-dash 1.5s linear infinite; }
+@keyframes eli5_e05-dash { to { stroke-dashoffset:-28; } }
+
+/* 第 6 篇 · 用 ESP32-S3 做一只桌面 AI 宠物 */
+
+.eli5-esp32.eli5-e06 * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.eli5-esp32.eli5-e06 { background:#0f1220; color:#eef1ff; }
+.eli5-esp32.eli5-e06 .wrap { max-width:900px; margin:0 auto; padding:32px 16px 64px; }
+.eli5-esp32.eli5-e06 h1 { font-size:2.2em; text-align:center; margin-bottom:8px; }
+.eli5-esp32.eli5-e06 .sub { text-align:center; color:#9aa3c7; font-size:1.1em; margin-bottom:40px; }
+.eli5-esp32.eli5-e06 .section { background:#181d33; border-radius:24px; padding:36px 24px; margin-bottom:40px; }
+.eli5-esp32.eli5-e06 .section h2 { font-size:1.5em; margin-bottom:24px; text-align:center; color:#ffd166; }
+.eli5-esp32.eli5-e06 .center { text-align:center; }
+.eli5-esp32.eli5-e06 .flex { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; align-items:center; }
+.eli5-esp32.eli5-e06 .card { background:#22294a; border-radius:18px; padding:20px 16px; text-align:center; flex:1 1 160px; max-width:240px; }
+.eli5-esp32.eli5-e06 .card .icon { font-size:3em; }
+.eli5-esp32.eli5-e06 .card .name { font-size:1.1em; margin-top:10px; font-weight:bold; }
+.eli5-esp32.eli5-e06 .card .desc { font-size:.85em; color:#9aa3c7; margin-top:6px; }
+.eli5-esp32.eli5-e06 .arrow { font-size:2.2em; color:#4fc3f7; }
+.eli5-esp32.eli5-e06 svg text { font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.eli5-esp32.eli5-e06 .loop-arrow { stroke:#4fc3f7; stroke-width:6; fill:none; marker-end:url(#ah); }
+@keyframes eli5_e06-pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+.eli5-esp32.eli5-e06 .pulse { animation:eli5_e06-pulse 1.6s infinite; display:inline-block; }
+
+/* 模块总览页 */
+
+.eli5-esp32.eli5-eidx * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.eli5-esp32.eli5-eidx { background:#0e1420; color:#e8eef7; }
+.eli5-esp32.eli5-eidx .wrap { max-width:1000px; margin:0 auto; padding:24px; }
+.eli5-esp32.eli5-eidx header { text-align:center; padding:40px 10px 20px; }
+.eli5-esp32.eli5-eidx header h1 { font-size:clamp(28px,5vw,44px); color:#4fc3f7; letter-spacing:2px; }
+.eli5-esp32.eli5-eidx header p.sub { margin-top:14px; font-size:clamp(15px,2.5vw,20px); color:#ffd54f; }
+.eli5-esp32.eli5-eidx .stage { background:#162033; border-radius:20px; padding:32px 28px; margin-top:36px; }
+.eli5-esp32.eli5-eidx .stage h2 { font-size:clamp(20px,3.5vw,28px); margin-bottom:6px; }
+.eli5-esp32.eli5-eidx .stage .tag { display:inline-block; background:#24405f; color:#7fd0ff; font-size:13px; padding:3px 12px; border-radius:99px; margin-bottom:18px; }
+.eli5-esp32.eli5-eidx .stage p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; }
+.eli5-esp32.eli5-eidx .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
+.eli5-esp32.eli5-eidx .box { background:#1d2b45; border-radius:16px; padding:20px; text-align:center; flex:1 1 180px; max-width:240px; }
+.eli5-esp32.eli5-eidx .box .ico { font-size:52px; }
+.eli5-esp32.eli5-eidx .box .t { font-size:18px; font-weight:bold; margin:10px 0 4px; }
+.eli5-esp32.eli5-eidx .box .d { font-size:13px; color:#9fb3cc; }
+.eli5-esp32.eli5-eidx svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+.eli5-esp32.eli5-eidx .arrow { font-size:36px; color:#4fc3f7; text-align:center; margin:18px 0; }
+.eli5-esp32.eli5-eidx .arrow span { animation:eli5_eidx-beat 1.4s infinite; display:inline-block; }
+@keyframes eli5_eidx-beat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(10px);} }
+.eli5-esp32.eli5-eidx .flowline { stroke-dasharray:8 6; animation:eli5_eidx-dash 1.5s linear infinite; }
+@keyframes eli5_eidx-dash { to { stroke-dashoffset:-28; } }
+.eli5-esp32.eli5-eidx .pet { animation:eli5_eidx-float 2.2s ease-in-out infinite; }
+@keyframes eli5_eidx-float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+.eli5-esp32.eli5-eidx .steps { display:flex; align-items:flex-end; gap:12px; justify-content:center; margin-top:22px; flex-wrap:wrap; }
+.eli5-esp32.eli5-eidx .step { width:150px; border-radius:14px 14px 0 0; padding:16px 12px; text-align:center; font-size:14px; color:#eaf4ff; }
+.eli5-esp32.eli5-eidx .step .n { font-size:26px; font-weight:bold; display:block; }
+.eli5-esp32.eli5-eidx .s1 { height:90px; background:#2e5c8a; }
+.eli5-esp32.eli5-eidx .s2 { height:130px; background:#2a7ab0; }
+.eli5-esp32.eli5-eidx .s3 { height:170px; background:#2494c9; }
+.eli5-esp32.eli5-eidx .s4 { height:210px; background:#19b5a3; }
+.eli5-esp32.eli5-eidx .s5 { height:250px; background:#f2a83b; }
+.eli5-esp32.eli5-eidx footer { text-align:center; color:#5d7397; font-size:13px; padding:40px 0 30px; }

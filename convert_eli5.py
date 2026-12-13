@@ -7,17 +7,21 @@
 输入：
     - eli5/ep01-eli5.html ~ ep37-eli5.html     K8s 系列（module-1~8）
     - eli5/eli5-blockchain-0*.html 等          区块链与虚拟币系列（module-9）
+    - eli5/ep1-esp32-eli5.html 等              ESP32 系列（module-10）
     （均为自包含 HTML，内联 SVG/CSS，无外部依赖）
 输出：
     - docs/module-X/NN-*.md   正文（raw HTML 块 + 公众号页脚）
-    - docs/module-X/index.md  模块目录（module-9 为图解目录页）
+    - docs/module-X/index.md  模块目录（module-9/10 为图解落地页）
     - docs/stylesheets/eli5-crypto.css（虚拟币系列按文章命名空间生成的样式）
+    - docs/stylesheets/eli5-esp32.css（ESP32 系列按文章命名空间生成的样式）
 
 设计说明：
     - K8s 系列文章编号与 build_docs.MANIFEST 一一对应（1~37 篇，8 个模块），
       样式统一收敛到 docs/stylesheets/eli5.css（选择器限定 .eli5-page）；
-    - 虚拟币系列每篇文章样式有独立差异，因此按 .eli5-crypto.eli5-cNN
-      命名空间逐篇隔离，生成到 eli5-crypto.css；
+    - 虚拟币 / ESP32 系列每篇文章样式有独立差异，因此分别按
+      .eli5-crypto.eli5-cNN 与 .eli5-esp32.eli5-eNN 命名空间逐篇隔离；
+    - @keyframes 名称按命名空间重命名（不同文章可能定义同名动画，如 dash），
+      animation 引用同步改写；
     - 输出前把 <body> 内所有空行压缩成单个换行，使整块内容成为
       一个 raw HTML block，确保 Markdown 引擎不会误解析其中的
       # / - 开头文本（它们本是 .cmd 代码块里的注释）；
@@ -71,13 +75,36 @@ CRYPTO_MANIFEST = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# ESP32 系列（module-10）：5 集闯关正传 + 1 篇 AI 宠物实作
+# ---------------------------------------------------------------------------
+
+ESP32_MODULE = 10
+ESP32_MODULE_TITLE = "ESP32 与智能硬件"
+ESP32_INDEX_SRC = "eli5-esp32-series.html"
+ESP32_CSS_REL = Path("stylesheets") / "eli5-esp32.css"
+
+ESP32_MANIFEST = [
+    {"num": 1, "title": "点亮第一盏灯",             "target": "点亮第一盏灯",      "src": "ep1-esp32-eli5.html"},
+    {"num": 2, "title": "连上 WiFi",               "target": "连上WiFi",         "src": "ep2-esp32-eli5.html"},
+    {"num": 3, "title": "接传感器看懂世界",          "target": "接传感器看懂世界",  "src": "ep3-esp32-eli5.html"},
+    {"num": 4, "title": "有脸有声音",              "target": "有脸有声音",       "src": "ep4-esp32-eli5.html"},
+    {"num": 5, "title": "毕业作品：AI 桌面宠物",     "target": "毕业作品AI桌面宠物", "src": "ep5-esp32-eli5.html"},
+    {"num": 6, "title": "用 ESP32-S3 做一只桌面 AI 宠物", "target": "ESP32-S3桌面AI宠物", "src": "eli5-esp32s3-ai-pet.html"},
+]
+
+
+def esp32_target_rel(e) -> str:
+    """返回相对 docs/ 的目标路径，如 module-10/01-点亮第一盏灯.md"""
+    return f"module-{ESP32_MODULE}/{e['num']:02d}-{e['target']}.md"
+
 def crypto_target_rel(e) -> str:
     """返回相对 docs/ 的目标路径，如 module-9/01-什么是区块链.md"""
     return f"module-{CRYPTO_MODULE}/{e['num']:02d}-{e['target']}.md"
 
 
-def crypto_footer() -> str:
-    """虚拟币系列文末公众号卡片（文案与 K8s 系列区分）。"""
+def visual_footer() -> str:
+    """图解系列（虚拟币 / ESP32）文末公众号卡片（文案与 K8s 系列区分）。"""
     return """
 
 ---
@@ -119,16 +146,18 @@ def scope_rules(segment: str, ns: str) -> str:
     return " ".join(parts)
 
 
-def scope_css(css: str, ns: str) -> str:
+def scope_css(css: str, ns: str, ns_id: str = "") -> str:
     """把自包含 HTML 的 <style> 规则限定到 ns 作用域。
 
     - body/html → ns 本身；* → ns *；其余选择器前置 ns；
     - @media 内部规则同样加前缀；
-    - @keyframes 原样保留（已验证全库命名唯一，无冲突）；
+    - @keyframes 名称加 ns_id 前缀（不同文章可能定义同名动画，如 dash），
+      animation / animation-name 引用同步改写；
     - 源 CSS 无字符串字面量含花括号（已验证），括号计数扫描安全。
     """
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S).strip()
     out = []
+    kf_renames = {}
     i, n = 0, len(css)
     while i < n:
         j = css.find("{", i)
@@ -144,13 +173,28 @@ def scope_css(css: str, ns: str) -> str:
             k += 1
         inner = css[j + 1 : k - 1].strip()
         if header.startswith("@keyframes"):
+            m = re.match(r"(@keyframes\s+)([\w-]+)(.*)", header, re.S)
+            if m and ns_id:
+                old = m.group(2)
+                new = f"{ns_id}-{old}"
+                kf_renames[old] = new
+                header = m.group(1) + new + m.group(3)
             out.append(f"{header} {{ {inner} }}")
         elif header.startswith("@media"):
             out.append(f"{header} {{ {scope_rules(inner, ns)} }}")
         else:
             out.append(f"{scope_selector(header, ns)} {{ {inner} }}")
         i = k
-    return "\n".join(out)
+    result = "\n".join(out)
+    # keyframes 改名后，同步改写 animation 引用（均在 <style> 块内，已验证）
+    for old, new in kf_renames.items():
+        result = re.sub(
+            r"((?:animation|animation-name)\s*:\s*[^;}]*?)\b" + re.escape(old) + r"\b",
+            lambda m, new=new: m.group(1) + new,
+            result,
+            flags=re.I,
+        )
+    return result
 
 
 def _card_href(e) -> str:
@@ -163,7 +207,7 @@ def crypto_index_md(body: str) -> str:
         "---\n"
         "title: 模块九·区块链与虚拟币\n"
         "---\n\n"
-        f'<div class="eli5-crypto eli5-cidx">\n{body}\n</div>\n{crypto_footer()}'
+        f'<div class="eli5-crypto eli5-cidx">\n{body}\n</div>\n{visual_footer()}'
     )
 
 
@@ -185,12 +229,13 @@ def convert_crypto(eli5_dir: Path, docs_dir: Path) -> list:
         style = re.search(r"<style>(.*?)</style>", html, re.S).group(1)
         _, body = extract(html)
         ns = f".eli5-crypto.eli5-c{e['num']:02d}"
+        ns_id = f"eli5_c{e['num']:02d}"
         css_parts.append(f"/* 第 {e['num']} 篇 · {e['title']} */")
-        css_parts.append(scope_css(style, ns))
+        css_parts.append(scope_css(style, ns, ns_id))
         dest = docs_dir / crypto_target_rel(e)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(
-            f'<div class="eli5-crypto eli5-c{e["num"]:02d}">\n{body}\n</div>\n{crypto_footer()}',
+            f'<div class="eli5-crypto eli5-c{e["num"]:02d}">\n{body}\n</div>\n{visual_footer()}',
             encoding="utf-8",
         )
         titles.append((e["num"], e["title"]))
@@ -218,9 +263,70 @@ def convert_crypto(eli5_dir: Path, docs_dir: Path) -> list:
     idx_dest.parent.mkdir(parents=True, exist_ok=True)
     idx_dest.write_text(crypto_index_md(idx_body), encoding="utf-8")
     css_parts.append("/* 图解目录页 */")
-    css_parts.append(scope_css(idx_style, ".eli5-crypto.eli5-cidx"))
+    css_parts.append(scope_css(idx_style, ".eli5-crypto.eli5-cidx", "eli5_cidx"))
 
     css_dest = docs_dir / CRYPTO_CSS_REL
+    css_dest.parent.mkdir(parents=True, exist_ok=True)
+    css_dest.write_text("\n\n".join(css_parts) + "\n", encoding="utf-8")
+    return titles
+
+
+def esp32_index_md(body: str) -> str:
+    """ESP32 模块落地页（front matter + raw HTML 块 + 公众号页脚）。"""
+    return (
+        "---\n"
+        "title: 模块十·ESP32 与智能硬件\n"
+        "---\n\n"
+        f'<div class="eli5-esp32 eli5-eidx">\n{body}\n</div>\n{visual_footer()}'
+    )
+
+
+def convert_esp32(eli5_dir: Path, docs_dir: Path) -> list:
+    """转换 ESP32 系列：6 篇文章 + 总览落地页 + 命名空间 CSS。
+
+    与虚拟币系列不同，总览页是叙事型路线图（无链接卡片），
+    原样转换即可，无需链接改写。
+    """
+    eli5_dir, docs_dir = Path(eli5_dir), Path(docs_dir)
+    css_parts = [
+        "/* 本文件由 convert_eli5.py 从 eli5/ 各源文件 <style> 自动生成。",
+        "   ESP32 系列每篇样式有独立差异，按 .eli5-esp32.eli5-eNN 逐篇隔离；",
+        "   @keyframes 名称带命名空间前缀，避免与其它文章同名动画冲突。 */",
+        ".eli5-esp32 { border-radius: 14px; overflow: hidden; margin: 1.5em 0; }",
+    ]
+    titles = []
+    for e in ESP32_MANIFEST:
+        src = eli5_dir / e["src"]
+        if not src.is_file():
+            raise FileNotFoundError(f"缺少 ESP32 系列源文件：{src}")
+        html = src.read_text(encoding="utf-8")
+        style = re.search(r"<style>(.*?)</style>", html, re.S).group(1)
+        _, body = extract(html)
+        cls = f"eli5-e{e['num']:02d}"
+        css_parts.append(f"/* 第 {e['num']} 篇 · {e['title']} */")
+        css_parts.append(scope_css(style, f".eli5-esp32.{cls}", cls.replace("-", "_")))
+        dest = docs_dir / esp32_target_rel(e)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(
+            f'<div class="eli5-esp32 {cls}">\n{body}\n</div>\n{visual_footer()}',
+            encoding="utf-8",
+        )
+        titles.append((e["num"], e["title"]))
+
+    # ---- 总览落地页（叙事型路线图，原样转换） ----
+    idx_src = eli5_dir / ESP32_INDEX_SRC
+    if not idx_src.is_file():
+        raise FileNotFoundError(f"缺少总览页源文件：{idx_src}")
+    idx_html = idx_src.read_text(encoding="utf-8")
+    idx_style = re.search(r"<style>(.*?)</style>", idx_html, re.S).group(1)
+    _, idx_body = extract(idx_html)
+    idx_dest = docs_dir / f"module-{ESP32_MODULE}" / "index.md"
+    idx_dest.parent.mkdir(parents=True, exist_ok=True)
+    idx_dest.write_text(esp32_index_md(idx_body), encoding="utf-8")
+    css_parts.append("/* 模块总览页 */")
+    css_parts.append(scope_css(idx_style, ".eli5-esp32.eli5-eidx", "eli5_eidx"))
+
+    css_dest = docs_dir / ESP32_CSS_REL
     css_dest.parent.mkdir(parents=True, exist_ok=True)
     css_dest.write_text("\n\n".join(css_parts) + "\n", encoding="utf-8")
     return titles
@@ -286,6 +392,10 @@ def main(eli5_dir: Path = ELI5_DIR, docs_dir: Path = DOCS_DIR) -> int:
     crypto_titles = convert_crypto(eli5_dir, docs_dir)
     print(f"[OK] 已转换 {len(crypto_titles)} 篇虚拟币文章 + 图解目录页 + {CRYPTO_CSS_REL}")
 
+    # ---- ESP32 系列（module-10） ----
+    esp32_titles = convert_esp32(eli5_dir, docs_dir)
+    print(f"[OK] 已转换 {len(esp32_titles)} 篇 ESP32 文章 + 总览落地页 + {ESP32_CSS_REL}")
+
     print("\n=== mkdocs.yml nav 标题对照表 ===")
     for module, entries in sorted(by_module.items()):
         print(f"# module-{module}")
@@ -293,6 +403,9 @@ def main(eli5_dir: Path = ELI5_DIR, docs_dir: Path = DOCS_DIR) -> int:
             print(f'  {e["num"]:02d}  {title}')
     print(f"# module-{CRYPTO_MODULE}")
     for num, title in crypto_titles:
+        print(f"  {num:02d}  {title}")
+    print(f"# module-{ESP32_MODULE}")
+    for num, title in esp32_titles:
         print(f"  {num:02d}  {title}")
     return 0
 

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP4 有脸有声音</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#0e1420; color:#e8eef7; }
+  .stage { max-width:1000px; margin:24px auto; background:#162033; border-radius:20px; padding:36px 32px; }
+  h1 { font-size:40px; color:#4fc3f7; text-align:center; }
+  .sub { text-align:center; color:#ffd54f; margin-top:10px; font-size:17px; }
+  h2 { font-size:26px; color:#19b5a3; margin-bottom:18px; }
+  p.hint { color:#9fb3cc; font-size:15px; margin-top:16px; text-align:center; line-height:1.7; }
+  .grid { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .box { background:#1d2b45; border-radius:16px; padding:22px; text-align:center; flex:1 1 200px; max-width:280px; }
+  .box .ico { font-size:54px; }
+  .box .t { font-size:19px; font-weight:bold; margin:10px 0 6px; }
+  .box .d { font-size:14px; color:#9fb3cc; line-height:1.6; }
+  pre { background:#0a101c; border-radius:12px; padding:20px 24px; font-family:Menlo,Consolas,monospace; font-size:15px; line-height:1.7; color:#a5e8df; white-space:pre-wrap; }
+  pre .cm { color:#5d7397; }
+  pre .kw { color:#ffd54f; }
+  .warn { background:#3a2b20; border:2px solid #f2a83b; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#ffd54f; line-height:1.8; }
+  .ok { background:#15332b; border:2px solid #19b5a3; border-radius:12px; padding:14px 18px; margin-top:16px; font-size:15px; color:#7fe8d8; line-height:1.7; }
+  svg { max-width:100%; height:auto; display:block; margin:0 auto; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <h1>🗣️ EP4：装上屏幕和耳朵，宠物开口了</h1>
+  <p class="sub">ESP32 从入门到精通 · 第 4 关 / 共 5 关 —— 从"小板子"进化成"有脸会说的宠物"</p>
+</div>
+
+<div class="stage">
+  <h2>🛒 第一步：60 元让它有脸有耳有嘴</h2>
+  <div class="grid">
+    <div class="box"><div class="ico">🖼️</div><div class="t">OLED 小屏幕</div><div class="d">0.96 寸 I2C 屏<br>约 15 元 · 画表情<br>引脚只要 4 根线</div></div>
+    <div class="box"><div class="ico">🎤</div><div class="t">I2S 麦克风</div><div class="d">INMP441<br>约 15 元 · 它听你说话</div></div>
+    <div class="box"><div class="ico">📢</div><div class="t">I2S 喇叭</div><div class="d">MAX98357A + 小喇叭<br>约 20 元 · 它开口说话</div></div>
+    <div class="box"><div class="ico">🔌</div><div class="t">杜邦线若干</div><div class="d">约 5 元<br>全程免焊</div></div>
+  </div>
+  <p class="hint">推荐偷懒方案：<strong>直接买 ESP32-S3 开发板</strong>（约 40 元）——自带摄像头接口和更强的"听力"，是 AI 桌宠的官方标配</p>
+</div>
+
+<div class="stage">
+  <h2>🖼️ 第二步：给宠物画第一张脸（OLED）</h2>
+  <svg viewBox="0 0 900 340" width="900">
+    <text x="450" y="30" text-anchor="middle" font-size="17" fill="#ffd54f" font-weight="bold">接线图：4 根线，屏就亮</text>
+    <rect x="90" y="60" rx="16" width="230" height="240" fill="#2a7ab0"/>
+    <text x="205" y="95" text-anchor="middle" font-size="17" fill="#fff" font-weight="bold">ESP32</text>
+    <g font-size="14" font-family="monospace">
+      <rect x="115" y="115" width="90" height="32" rx="6" fill="#f2a83b"/><text x="160" y="136" text-anchor="middle" fill="#0e1420" font-weight="bold">3V3</text>
+      <rect x="115" y="165" width="90" height="32" rx="6" fill="#5d7397"/><text x="160" y="186" text-anchor="middle" fill="#e8eef7" font-weight="bold">GND</text>
+      <rect x="115" y="215" width="90" height="32" rx="6" fill="#7fd0ff"/><text x="160" y="236" text-anchor="middle" fill="#0e1420" font-weight="bold">GPIO22</text>
+      <rect x="115" y="265" width="90" height="32" rx="6" fill="#e88fb0"/><text x="160" y="286" text-anchor="middle" fill="#0e1420" font-weight="bold">GPIO21</text>
+    </g>
+    <rect x="580" y="60" rx="16" width="230" height="240" fill="#1d2b45"/>
+    <text x="695" y="95" text-anchor="middle" font-size="17" fill="#fff" font-weight="bold">OLED 屏</text>
+    <g font-size="14" font-family="monospace">
+      <rect x="600" y="115" width="80" height="32" rx="6" fill="#f2a83b"/><text x="640" y="136" text-anchor="middle" fill="#0e1420" font-weight="bold">VCC</text>
+      <rect x="600" y="165" width="80" height="32" rx="6" fill="#5d7397"/><text x="640" y="186" text-anchor="middle" fill="#e8eef7" font-weight="bold">GND</text>
+      <rect x="600" y="215" width="80" height="32" rx="6" fill="#7fd0ff"/><text x="640" y="236" text-anchor="middle" fill="#0e1420" font-weight="bold">SCL</text>
+      <rect x="600" y="265" width="80" height="32" rx="6" fill="#e88fb0"/><text x="640" y="286" text-anchor="middle" fill="#0e1420" font-weight="bold">SDA</text>
+    </g>
+    <circle cx="740" cy="165" r="9" fill="#0a101c"/><circle cx="780" cy="165" r="9" fill="#0a101c"/>
+    <path d="M735 182 Q760 198 785 182" stroke="#e8eef7" stroke-width="4" fill="none"/>
+    <line x1="205" y1="131" x2="600" y2="131" stroke="#f2a83b" stroke-width="4"/>
+    <line x1="205" y1="181" x2="600" y2="181" stroke="#8899aa" stroke-width="4"/>
+    <line x1="205" y1="231" x2="600" y2="231" stroke="#7fd0ff" stroke-width="4"/>
+    <line x1="205" y1="281" x2="600" y2="281" stroke="#e88fb0" stroke-width="4"/>
+    <text x="450" y="325" text-anchor="middle" font-size="14" fill="#9fb3cc">VCC→3V3 · GND→GND · SCL→GPIO22 · SDA→GPIO21（注意 SCL/SDA 别接反）</text>
+  </svg>
+  <p class="hint" style="margin-top:0;">装 <span style="color:#7fd0ff;">U8g2</span> 库，4 根线接好（VCC→3V3, GND→GND, SCL→GPIO22, SDA→GPIO21）：</p>
+  <pre><span class="kw">#include</span> &lt;U8g2lib.h&gt;
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2;
+
+<span class="kw">void loop</span>() {
+  u8g2.clearBuffer();
+  <span class="cm">// 两只眼睛 = 一张脸 👀</span>
+  u8g2.drawDisc(40, 30, 12);   <span class="cm">// 左眼(实心圆)</span>
+  u8g2.drawDisc(88, 30, 12);   <span class="cm">// 右眼</span>
+  u8g2.drawCircle(64, 52, 15, U8G2_DRAW_UPPER_LEFT | U8G2_DRAW_UPPER_RIGHT); <span class="cm">// 微笑弧</span>
+  u8g2.sendBuffer();
+  delay(100);
+}</pre>
+  <div class="ok">✅ 屏幕上出现一对发光的眼睛和微笑——宠物有了第一张脸！改几个数字就能画眨眼、生气、星星眼</div>
+  <div class="warn">⚠️ 屏幕全黑不亮 → 99% 是 SCL/SDA 接反，或地址不是默认 <strong>0x3C</strong>（试试 <code>u8g2.begin() 前加 u8x8.setI2CAddress(0x3C*2)</code>）</div>
+</div>
+
+<div class="stage">
+  <h2>🎤 第三步：它听你说话（语音识别）</h2>
+  <p class="hint" style="margin-top:0;">本地说识别太难？<strong>借云端 AI 的耳朵</strong>——录音 → 发给语音识别 API → 拿回文字：</p>
+  <pre><span class="cm">// 流程只有三步（伪代码）</span>
+1. I2S 麦克风录音 2 秒 → 得到音频数据
+2. HTTPS POST 发给 <span class="kw">语音识别 API</span>（百度/讯飞都有免费额度）
+3. API 返回文字：<span class="kw">"帮我写周报"</span></pre>
+  <p class="hint">还记得 EP2 的 HTTP GET 吗？同一个套路，只是这次是 <strong>POST 上传音频</strong>。免费额度足够桌宠玩一年</p>
+</div>
+
+<div class="stage">
+  <h2>🎁 组合技：表情跟着声音变</h2>
+  <svg viewBox="0 0 900 240" width="900">
+    <g transform="translate(30,60)">
+      <circle cx="70" cy="70" r="62" fill="#19b5a3"/>
+      <circle cx="52" cy="58" r="10" fill="#0e1420"/><circle cx="90" cy="58" r="10" fill="#0e1420"/>
+      <path d="M48 92 Q70 108 92 92" stroke="#0e1420" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <text x="70" y="170" text-anchor="middle" font-size="15" fill="#9fb3cc">听到"开心" → 😊</text>
+    </g>
+    <g transform="translate(380,60)">
+      <circle cx="70" cy="70" r="62" fill="#f2a83b"/>
+      <circle cx="52" cy="58" r="10" fill="#0e1420"/><circle cx="90" cy="58" r="10" fill="#0e1420"/>
+      <line x1="42" y1="40" x2="62" y2="52" stroke="#0e1420" stroke-width="5"/>
+      <line x1="98" y1="40" x2="78" y2="52" stroke="#0e1420" stroke-width="5"/>
+      <line x1="52" y1="98" x2="88" y2="98" stroke="#0e1420" stroke-width="6"/>
+      <text x="70" y="170" text-anchor="middle" font-size="15" fill="#9fb3cc">听到"生气" → 😠</text>
+    </g>
+    <g transform="translate(730,60)">
+      <circle cx="70" cy="70" r="62" fill="#2a7ab0"/>
+      <circle cx="50" cy="56" r="5" fill="#ffd54f"/><circle cx="90" cy="56" r="5" fill="#ffd54f"/>
+      <text x="70" y="66" text-anchor="middle" font-size="22" fill="#ffd54f">✦</text>
+      <text x="70" y="98" text-anchor="middle" font-size="15" fill="#0e1420">o</text>
+      <text x="70" y="170" text-anchor="middle" font-size="15" fill="#9fb3cc">执行任务中 → 🤩</text>
+    </g>
+    <path d="M195,125 L310,125" stroke="#4fc3f7" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
+    <path d="M545,125 L660,125" stroke="#4fc3f7" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
+    <text x="450" y="110" text-anchor="middle" font-size="14" fill="#5d7397">语音文字里的关键词 → 切换表情</text>
+  </svg>
+  <pre><span class="kw">if</span> (text.indexOf(<span class="kw">"开心"</span>) &gt;= 0) drawFace(HAPPY);
+<span class="kw">else if</span> (text.indexOf(<span class="kw">"生气"</span>) &gt;= 0) drawFace(ANGRY);</pre>
+  <div class="ok">✅ 到这里，宠物已经<strong>有脸、有耳朵、有嘴</strong>——硬件部分全部齐活！</div>
+</div>
+
+<div class="stage">
+  <h2>📦 本关收获 & 下一关</h2>
+  <div class="grid">
+    <div class="box"><div class="ico">🖼️</div><div class="t">OLED 屏</div><div class="d">U8g2 画脸<br>表情随状态切换</div></div>
+    <div class="box"><div class="ico">🎤</div><div class="t">语音输入</div><div class="d">I2S 录音<br>云端 API 转文字</div></div>
+    <div class="box"><div class="ico">📡</div><div class="t">I2S 接口</div><div class="d">数字音频专用总线<br>麦+喇叭都用它</div></div>
+    <div class="box"><div class="ico">🧩</div><div class="t">四关合体</div><div class="d">灯+WiFi+传感器+视听<br>硬件全部就位</div></div>
+  </div>
+  <p class="hint">下一关 = <strong>毕业作品 EP5：接上电脑里的 AI Agent</strong>——你说话，宠物指挥 AI 干活，实时汇报 · 关注不迷路 🐾</p>
+</div>
+
+</body>
+</html>

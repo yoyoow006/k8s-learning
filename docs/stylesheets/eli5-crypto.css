@@ -73,8 +73,8 @@
 .eli5-crypto.eli5-c03 .card { background:#1b2040; border-radius:24px; padding:32px 12px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
 .eli5-crypto.eli5-c03 svg { width:100%; height:auto; display:block; }
 .eli5-crypto.eli5-c03 .dice { text-align:center; font-size:clamp(40px,8vw,72px); letter-spacing:10px; }
-.eli5-crypto.eli5-c03 .dice .rolling { display:inline-block; animation:roll 1s infinite steps(8); }
-@keyframes roll { 0%{transform:rotate(0)} 50%{transform:rotate(180deg) scale(1.15)} 100%{transform:rotate(360deg)} }
+.eli5-crypto.eli5-c03 .dice .rolling { display:inline-block; animation:eli5_c03-roll 1s infinite steps(8); }
+@keyframes eli5_c03-roll { 0%{transform:rotate(0)} 50%{transform:rotate(180deg) scale(1.15)} 100%{transform:rotate(360deg)} }
 .eli5-crypto.eli5-c03 .prize { background:linear-gradient(135deg,#2a2410,#1b2040); border:3px solid #ffd60a; border-radius:20px; padding:26px; text-align:center; margin:24px auto; max-width:640px; }
 .eli5-crypto.eli5-c03 .prize h3 { font-size:26px; color:#ffd60a; margin-bottom:10px; }
 .eli5-crypto.eli5-c03 .prize p { font-size:18px; color:#e8e8f5; }

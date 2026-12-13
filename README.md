@@ -19,8 +19,12 @@ mkdocs serve
 - 文末追加公众号二维码卡片，并重建各模块 `index.md`；
 - 运行结束会打印 `mkdocs.yml` nav 标题对照表（改标题后同步更新 nav）。
 
-另外会转换**模块九·区块链与虚拟币**（`eli5/eli5-blockchain-0*.html` 等 12 篇）：该系列每篇样式有独立差异，
-按 `.eli5-crypto.eli5-cNN` 命名空间逐篇隔离，样式生成到 `docs/stylesheets/eli5-crypto.css`。
+另外会转换两个命名空间隔离的图解系列（每篇样式有独立差异，`@keyframes` 按命名空间重命名避免同名动画冲突）：
+
+- **模块九·区块链与虚拟币**（`eli5/eli5-blockchain-0*.html` 等 12 篇）→ `.eli5-crypto.eli5-cNN`，
+  样式生成到 `docs/stylesheets/eli5-crypto.css`；
+- **模块十·ESP32 与智能硬件**（`eli5/ep1-esp32-eli5.html` 等 6 篇）→ `.eli5-esp32.eli5-eNN`，
+  样式生成到 `docs/stylesheets/eli5-esp32.css`。
 
 ```bash
 python convert_eli5.py        # 从 eli5/ep*.html 生成 docs/module-X
