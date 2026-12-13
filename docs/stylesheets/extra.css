@@ -38,3 +38,21 @@
   height: auto;
   border-radius: 8px;
 }
+
+/* ---------- 顶部标签栏：防末尾菜单被裁掉 ---------- */
+/* 窄视口下允许横向滚动（滚动条隐藏，配合 tabs-scroll.js 用滚轮横向滚动） */
+.md-tabs__list {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* IE/旧 Edge */
+}
+.md-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+.md-tabs__item {
+  flex-shrink: 0;
+}
+.md-tabs__link {
+  white-space: nowrap;
+}

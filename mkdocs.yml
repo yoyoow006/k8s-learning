@@ -65,22 +65,23 @@ extra_css:
 extra_javascript:
   - javascripts/filename.js
   - javascripts/code-download.js
+  - javascripts/tabs-scroll.js
 
 nav:
   - 首页: index.md
-  - 模块一·入门与核心概念:
+  - 入门与核心概念:
       - module-1/index.md
       - 第 1 篇 · 一张图搞懂 K8s：凭什么统治云计算: module-1/01-k8s-是什么-为什么需要它.md
       - 第 2 篇 · K8s 核心概念：一张图全记住: module-1/02-k8s-核心概念速览.md
       - 第 3 篇 · 10 分钟搭起你的第一个 K8s 集群: module-1/03-搭建第一个集群.md
       - 第 4 篇 · 拆开 K8s 引擎盖：架构一图流: module-1/04-架构深度解析.md
       - 第 5 篇 · Pod：K8s 最小单位的秘密: module-1/05-Pod-最小调度单元.md
-  - 模块二·核心机制:
+  - 核心机制:
       - module-2/index.md
       - 第 6 篇 · K8s 大脑：永不放弃的恒温器: module-2/06-声明式API与控制循环.md
       - 第 7 篇 · K8s 分宿舍：Pod 住哪谁说了算: module-2/07-自动化编排与调度.md
       - 第 8 篇 · K8s 网络：一个小区的通话规则: module-2/08-网络模型.md
-  - 模块三·核心资源:
+  - 核心资源:
       - module-3/index.md
       - 第 9 篇 · 奶茶店店长 Deployment 上班了: module-3/09-Deployment-掌控无状态应用.md
       - 第 10 篇 · 有状态的员工怎么管：StatefulSet: module-3/10-StatefulSet-有状态应用.md
@@ -88,40 +89,40 @@ nav:
       - 第 12 篇 · 别把密码写在代码里：配置双剑客: module-3/12-ConfigMap与Secret.md
       - 第 13 篇 · Pod 天天搬家，前台永不变：Service: module-3/13-Service深入.md
       - 第 14 篇 · 一个前台搞定全楼访客：K8s Ingress: module-3/14-Ingress.md
-  - 模块四·存储体系:
+  - 存储体系:
       - module-4/index.md
       - 第 15 篇 · 容器重启数据就没了？给它装块硬盘: module-4/15-Volume基础.md
       - 第 16 篇 · 像申请工位一样申请存储：PV 与 PVC: module-4/16-PV-PVC详解.md
       - 第 17 篇 · 客房自动分配：StorageClass 按需建房: module-4/17-StorageClass.md
       - 第 18 篇 · 删掉 Pod 数据还在？K8s 存储实战: module-4/18-存储实战.md
-  - 模块五·安全与权限:
+  - 安全与权限:
       - module-5/index.md
       - 第 19 篇 · 没有 RBAC 人人都是 root？装门禁: module-5/19-RBAC权限控制.md
       - 第 20 篇 · Pod 的身份证与 Token 机制: module-5/20-ServiceAccount深入.md
       - 第 21 篇 · K8s 网络全通？给集群装门禁: module-5/21-NetworkPolicy.md
       - 第 22 篇 · 你的 Pod 还在 root 裸奔？: module-5/22-Pod安全.md
-  - 模块六·可观测性:
+  - 可观测性:
       - module-6/index.md
       - 第 23 篇 · 没有监控的 K8s，等于裸奔: module-6/23-监控全景.md
       - 第 24 篇 · 光有车速仪表盘？给业务装报警器: module-6/24-Prometheus实战.md
       - 第 25 篇 · Pod 重启日志全没？建中央录像馆: module-6/25-日志管理.md
       - 第 26 篇 · 下单转 5 秒谁背锅？发个快递单号: module-6/26-链路追踪.md
       - 第 27 篇 · Running≠能用？上探针三件套: module-6/27-健康检查与探针.md
-  - 模块七·CI/CD 与 GitOps:
+  - CI/CD 与 GitOps:
       - module-7/index.md
       - 第 28 篇 · 上线还在手工搬？换自动驾驶: module-7/28-CICD全景.md
       - 第 29 篇 · 手写七个 YAML？Helm 一键装机: module-7/29-Helm入门到实战.md
       - 第 30 篇 · 不写模板！图层叠加管多环境: module-7/30-Kustomize配置管理.md
       - 第 31 篇 · 半夜别再手动部署了！让 Git 开车: module-7/31-ArgoCD实战.md
       - 第 32 篇 · 镜像太大拉不动？瘦身全流程: module-7/32-镜像全流程.md
-  - 模块八·生态工具链:
+  - 生态工具链:
       - module-8/index.md
       - 第 33 篇 · 服务太乱？给每个服务派个秘书: module-8/33-Istio服务网格入门.md
       - 第 34 篇 · 大促不崩？Istio 保命五招: module-8/34-Istio实战.md
       - 第 35 篇 · 凌晨3点别叫醒我，交给管家: module-8/35-Operator入门.md
       - 第 36 篇 · 单集群一崩全崩？学开连锁店: module-8/36-多集群管理.md
       - 第 37 篇 · 凌晨三点 Pod 挂了？医生式排查: module-8/37-故障排查手册.md
-  - 模块九·区块链与虚拟币:
+  - 区块链与虚拟币:
       - module-9/index.md
       - 第 1 篇 · 什么是区块链？: module-9/01-什么是区块链.md
       - 第 2 篇 · 区块怎么连成链？: module-9/02-区块怎么连成链.md
@@ -135,4 +136,3 @@ nav:
       - 第 10 篇 · 区块链挖矿: module-9/10-区块链挖矿.md
       - 第 11 篇 · 币安 63 亿美元被盗事件: module-9/11-币安被盗事件.md
       - 第 12 篇 · 虚拟货币 vs 数字人民币: module-9/12-虚拟币vs数字人民币.md
-  - GitHub: https://github.com/yoyoow006/k8s-learning
