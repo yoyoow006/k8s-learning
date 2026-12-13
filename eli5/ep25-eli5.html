@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pod 重启日志全没？建中央录像馆</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 25 篇</div>
+  <h1>Pod 一重启日志全没？<br>建中央录像馆</h1>
+  <p class="sub">监控 = 实时仪表盘，日志 = 摄像头回放 📹<br>回放得先有档案室</p>
+  <svg viewBox="0 0 900 320">
+    <!-- left -->
+    <rect x="30" y="40" width="390" height="240" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="225" y="85" text-anchor="middle" fill="#ff6b6b" font-size="26" font-weight="bold">📹 没有档案室的世界</text>
+    <text x="225" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">Pod 重启 = 摄像头断电，录像没了</text>
+    <text x="225" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">100 个 Pod = 100 个摄像头各录各的</text>
+    <text x="225" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">每天 100GB+，硬盘直接塞爆</text>
+    <text x="225" y="245" text-anchor="middle" fill="#ff6b6b" font-size="21" font-weight="bold">出事了，回放都没得看 😱</text>
+    <!-- arrow -->
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- right -->
+    <rect x="480" y="40" width="390" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="85" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">🏛️ 中央录像馆</text>
+    <text x="675" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">统一采集：所有摄像头自动上传</text>
+    <text x="675" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">统一存储：录多久你说了算</text>
+    <text x="675" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">统一查询：一个窗口搜全楼</text>
+    <text x="675" y="245" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">EFK 或 Loki，二选一 🤔</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 采集三式 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">01 · 先解决"怎么收"</div>
+  <h2>日志收集的三种姿势 📼</h2>
+  <p class="sub">录像带怎么送到档案室？</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🧍</div>
+      <b style="font-size:19px;color:#ffd54a">Sidecar 贴身保安</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">每个 Pod 配一名专职保安<br>100 个 Pod = 100 个保安<br><span class="bad">精细，但太贵 💸</span></p>
+      <div style="margin-top:10px;color:#ffd54a">⭐⭐</div>
+    </div>
+    <div class="card" style="text-align:center;border:2px solid #5dd97c">
+      <div style="font-size:44px">🚶</div>
+      <b style="font-size:19px;color:#5dd97c">DaemonSet 巡逻保安</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">每栋楼（节点）一个保安扫楼<br>新店铺开张自动纳入巡逻<br><span class="ok">生产首选 ✅</span></p>
+      <div style="margin-top:10px;color:#ffd54a">⭐⭐⭐⭐⭐</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📨</div>
+      <b style="font-size:19px;color:#2f6fed">应用直推</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">店员自己把日志寄总部<br>省保安，但每家店都要改造<br><span class="em">侵入太强 📌</span></p>
+      <div style="margin-top:10px;color:#ffd54a">⭐⭐⭐</div>
+    </div>
+  </div>
+  <p class="footer-note">90% 的场景：<span class="em">DaemonSet 巡逻就够了</span> —— Fluent Bit（EFK 阵营）/ Promtail（Loki 阵营）都是这么干的</p>
+</div>
+
+<!-- SECTION 3: EFK -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">02 · 老牌方案 EFK</div>
+  <h2>EFK：每句话都进目录 🔍</h2>
+  <p class="sub">像一本"每行都有索引的书"，查任何词都秒出</p>
+  <svg viewBox="0 0 900 300">
+    <rect x="30" y="70" width="230" height="160" rx="16" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="145" y="115" text-anchor="middle" font-size="30">🚶</text>
+    <text x="145" y="150" text-anchor="middle" fill="#2f6fed" font-size="19" font-weight="bold">Fluent Bit</text>
+    <text x="145" y="178" text-anchor="middle" fill="#9fb0c9" font-size="14">巡逻保安 · 只占 450KB</text>
+    <rect x="335" y="70" width="230" height="160" rx="16" fill="#1a2334" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="450" y="115" text-anchor="middle" font-size="30">🐘</text>
+    <text x="450" y="150" text-anchor="middle" fill="#ff6b6b" font-size="19" font-weight="bold">Elasticsearch</text>
+    <text x="450" y="178" text-anchor="middle" fill="#9fb0c9" font-size="14">编目录的 Java 巨兽</text>
+    <rect x="640" y="70" width="230" height="160" rx="16" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="755" y="115" text-anchor="middle" font-size="30">🖥️</text>
+    <text x="755" y="150" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">Kibana</text>
+    <text x="755" y="178" text-anchor="middle" fill="#9fb0c9" font-size="14">查询窗口 · 全文搜索</text>
+    <path d="M 260 150 L 330 150" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 330 150 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 565 150 L 635 150" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 635 150 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <text x="450" y="272" text-anchor="middle" fill="#9fb0c9" font-size="17">搜 "timeout" 全楼秒出 → 全文索引的威力</text>
+  </svg>
+  <div class="grid2" style="margin-top:18px">
+    <div class="pill" style="width:100%"><b style="color:#5dd97c">强项</b>全文搜索极快 + 聚合分析，审计合规没得挑</div>
+    <div class="pill" style="width:100%"><b style="color:#ff6b6b">代价</b>目录占日志量的 30-50%，3 节点 ES 起步吃 6-9GB 内存</div>
+  </div>
+</div>
+
+<!-- SECTION 4: Loki -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">03 · 新派方案 Loki</div>
+  <h2>Loki：只在书脊贴标签 🏷️</h2>
+  <p class="sub">像图书馆：先按标签找书，再翻正文</p>
+  <svg viewBox="0 0 900 300">
+    <rect x="30" y="70" width="230" height="160" rx="16" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="145" y="115" text-anchor="middle" font-size="30">🚶</text>
+    <text x="145" y="150" text-anchor="middle" fill="#2f6fed" font-size="19" font-weight="bold">Promtail</text>
+    <text x="145" y="178" text-anchor="middle" fill="#9fb0c9" font-size="14">巡逻保安 · 贴标签</text>
+    <rect x="335" y="70" width="230" height="160" rx="16" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="450" y="115" text-anchor="middle" font-size="30">📦</text>
+    <text x="450" y="150" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">Loki</text>
+    <text x="450" y="178" text-anchor="middle" fill="#9fb0c9" font-size="14">只索引标签 · 正文压缩进仓库</text>
+    <rect x="640" y="70" width="230" height="160" rx="16" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="755" y="115" text-anchor="middle" font-size="30">📊</text>
+    <text x="755" y="150" text-anchor="middle" fill="#ffd54a" font-size="19" font-weight="bold">Grafana</text>
+    <text x="755" y="178" text-anchor="middle" fill="#9fb0c9" font-size="14">监控+日志同屏看</text>
+    <path d="M 260 150 L 330 150" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 330 150 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 565 150 L 635 150" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 635 150 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <text x="450" y="272" text-anchor="middle" fill="#9fb0c9" font-size="17">{namespace="prod", app="api"} → 标签定位 → 再翻正文</text>
+  </svg>
+  <div class="grid3" style="margin-top:18px">
+    <div class="pill"><b>索引 1-5%</b>EFK 的零头而已</div>
+    <div class="pill"><b>内存 200MB 起</b>不用 JVM，免运维</div>
+    <div class="pill"><b>存 S3 仓库</b>成本白菜价</div>
+  </div>
+  <p class="footer-note">短板也要知道：按关键词搜正文要<span class="em">实际翻页</span>，比 ES 慢 —— 但并行扫描，大多数时候够用</p>
+</div>
+
+<!-- SECTION 5: 怎么选 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">04 · 怎么选</div>
+  <h2>三道选择题，选完就定了 🧭</h2>
+  <p class="sub">别纠结，对着选就行</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🏠</div>
+      <b style="font-size:18px;color:#5dd97c">小集群 &lt;10 节点</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">没钱没人力<br><span class="ok">Loki ✅</span><br>Helm 一条命令装完</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🔍</div>
+      <b style="font-size:18px;color:#ffd54a">要全文搜索 / 审计</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">按订单号搜全链路？<br>合规要精确检索？<br><span class="em">EFK ✅</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">☁️</div>
+      <b style="font-size:18px;color:#2f6fed">已在用 Grafana</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">监控日志一个面板看<br><span class="ok">Loki ✅</span><br>100GB+/天也不怕</p>
+    </div>
+  </div>
+  <p class="footer-note">土豪玩法：<span class="em">混合方案</span> —— 热数据（7 天内）放 ES 快搜，冷数据（30 天+）转 Loki 仓库存档</p>
+</div>
+
+<!-- SECTION 6: 坑 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">05 · 踩坑指南</div>
+  <h2>录像馆运营三忌 🕳️</h2>
+  <p class="sub">开馆之前先看看别人怎么倒闭的</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🏷️</div>
+      <b style="font-size:18px;color:#ff6b6b">标签贴太细</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">trace_id、pod 名别做标签<br>标签组合超一万 → 内存飙升<br><span class="em">用 |= "关键词" 过滤正文</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">📦</div>
+      <b style="font-size:18px;color:#ff6b6b">低估日志量</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">上线三天磁盘满<br>Loki 拒收新日志<br><span class="em">先 du 估算再定保留期</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🔕</div>
+      <b style="font-size:18px;color:#ff6b6b">只存不告警</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">录像没人看等于白录<br>Loki Ruler 也能配告警<br><span class="em">错误日志超量就响 🚨</span></p>
+    </div>
+  </div>
+  <div class="cmd" style="margin-top:20px"># LogQL 长这样，跟 PromQL 是一个模子：
+{namespace="prod", app="api"} |= "ERROR"
+sum(count_over_time({app="api"} |= "ERROR" [5m]))</div>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">06 · 总结</div>
+  <h2>一句话记住选型 🎯</h2>
+  <p class="sub">目录全做还是只贴标签？</p>
+  <div class="card" style="text-align:center">
+    <p style="font-size:24px; line-height:1.6">
+    <span style="color:#ffd54a;font-weight:700">EFK</span> = 每句话进目录 🔍 快，但吃内存又烧钱<br>
+    <span style="color:#5dd97c;font-weight:700">Loki</span> = 只在书脊贴标签 🏷️ 轻，便宜，跟 Grafana 一家<br>
+    <span style="color:#2f6fed;font-weight:700">2024 新集群</span> = 默认 Loki，要全文搜索再上 EFK</p>
+    <p class="footer-note" style="margin-top:16px">好的日志系统：你要查时它在，你不查时你忘了它存在</p>
+  </div>
+  <div class="cmd">下集预告：链路追踪 —— 给每个请求发个快递单号 📦</div>
+</div>
+
+</body>
+</html>

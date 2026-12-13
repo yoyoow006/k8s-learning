@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELI5：区块链挖矿</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#0f1220; color:#fff; }
+  .hero { text-align:center; padding:60px 20px 30px; background:linear-gradient(160deg,#1a1f3d,#0f1220); }
+  .hero .ep { display:inline-block; background:#ffd60a; color:#111; font-weight:800; padding:6px 18px; border-radius:999px; font-size:16px; letter-spacing:2px; }
+  .hero h1 { font-size:clamp(34px,7vw,64px); margin:20px 0 12px; }
+  .hero p { font-size:clamp(18px,3vw,26px); color:#9fb0ff; font-weight:600; }
+  main { max-width:1000px; margin:0 auto; padding:30px 16px 60px; }
+  section { margin:56px 0; }
+  .tag { font-size:clamp(22px,4vw,32px); font-weight:800; margin-bottom:28px; text-align:center; }
+  .tag span { color:#ffd60a; }
+  .card { background:#1b2040; border-radius:24px; padding:36px 14px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+
+  /* 记账比赛 */
+  .race { display:flex; align-items:center; justify-content:center; gap:clamp(10px,3vw,30px); flex-wrap:wrap; }
+  .miner { text-align:center; width:130px; }
+  .miner .emoji { font-size:72px; }
+  .miner .name { font-size:18px; color:#9fb0ff; margin-top:6px; font-weight:700; }
+  .ledger { background:#16283a; border:3px dashed #3ddc97; border-radius:18px; padding:22px 26px; text-align:center; }
+  .ledger .emoji { font-size:64px; }
+  .ledger p { font-size:20px; font-weight:800; margin-top:8px; color:#3ddc97; }
+  .arrow { font-size:44px; color:#5a6390; }
+
+  /* 猜数字 */
+  .guess { display:flex; justify-content:center; gap:clamp(12px,3vw,36px); flex-wrap:wrap; align-items:stretch; }
+  .try { border-radius:20px; padding:26px 18px; text-align:center; width:220px; }
+  .try .num { font-size:clamp(28px,4vw,40px); font-weight:900; font-family:monospace; }
+  .try .mark { font-size:44px; margin-top:8px; }
+  .try .lbl { font-size:16px; margin-top:4px; color:#cfd6ff; }
+  .no1 { background:#2a1414; border:3px solid #ff5c7a; }
+  .no1 .num, .no1 .mark { color:#ff5c7a; }
+  .no2 { background:#2a2214; border:3px solid #ffd60a; }
+  .no2 .num, .no2 .mark { color:#ffd60a; }
+  .yes { background:#142a1c; border:3px solid #3ddc97; }
+  .yes .num, .yes .mark { color:#3ddc97; }
+
+  /* 奖励 */
+  .reward { display:flex; align-items:center; justify-content:center; gap:clamp(14px,4vw,44px); flex-wrap:wrap; text-align:center; }
+  .reward .big { font-size:clamp(56px,9vw,96px); }
+  .coin { background:#2a2214; border:3px solid #ffd60a; border-radius:20px; padding:22px 30px; }
+  .coin p { font-size:20px; font-weight:800; color:#ffd60a; margin-top:6px; }
+  .plus { font-size:52px; color:#5a6390; }
+
+  /* 挖矿三件事 */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .gcard { background:#16283a; border-radius:20px; padding:30px 16px; text-align:center; }
+  .gcard .emoji { font-size:60px; }
+  .gcard h3 { font-size:22px; margin:12px 0 8px; color:#3ddc97; }
+  .gcard p { font-size:16px; color:#cfd6ff; }
+
+  /* 为什么叫挖矿 */
+  .why { text-align:center; }
+  .why .picks { font-size:clamp(48px,8vw,84px); letter-spacing:10px; }
+  .why .eq { font-size:clamp(30px,5vw,48px); color:#ffd60a; margin:18px 0; font-weight:900; }
+  .why p { font-size:clamp(17px,3vw,22px); color:#9fb0ff; font-weight:600; }
+
+  .summary { background:#f0fdf4; color:#111; border-radius:24px; padding:32px 20px; text-align:center; }
+  .summary p { font-size:clamp(18px,3vw,24px); font-weight:800; line-height:2.2; }
+  .summary b { color:#047857; }
+  .summary .warn { color:#b45309; }
+  .footer { text-align:center; font-size:13px; color:#5a6390; margin-top:50px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <span class="ep">EPISODE · 挖矿篇</span>
+    <h1>什么是挖矿？⛏️</h1>
+    <p>不是抡镐头，是一场"猜数字"的全球记账比赛</p>
+  </div>
+
+<main>
+
+  <section>
+    <div class="tag">🏦 本质：一堆人<b>抢着帮全网记账</b></div>
+    <div class="card">
+      <div class="race">
+        <div class="miner"><div class="emoji">🧑‍💻</div><div class="name">矿工 A</div></div>
+        <div class="miner"><div class="emoji">👩‍💻</div><div class="name">矿工 B</div></div>
+        <div class="miner"><div class="emoji">🖥️</div><div class="name">矿工 C</div></div>
+        <div class="arrow">➡️</div>
+        <div class="ledger">
+          <div class="emoji">📒</div>
+          <p>谁来记这一页账？</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="tag">🎲 怎么决定谁记？——<span>疯狂猜数字</span></div>
+    <div class="card">
+      <div class="guess">
+        <div class="try no1"><div class="num">58291</div><div class="mark">❌</div><div class="lbl">不对</div></div>
+        <div class="try no2"><div class="num">10437</div><div class="mark">❌</div><div class="lbl">再猜</div></div>
+        <div class="try yes"><div class="num">77205</div><div class="mark">✅</div><div class="lbl">猜中！记账权到手</div></div>
+      </div>
+      <p style="text-align:center;margin-top:22px;color:#9fb0ff;font-size:18px;">机器每秒猜<b style="color:#ffd60a;">亿万次</b>，第一个猜中的获得记账权<br>规则简单粗暴，没有捷径，只能拼算力 💪</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="tag">💰 报酬：猜中就有<span>新币奖励</span></div>
+    <div class="card">
+      <div class="reward">
+        <div class="big">✅</div>
+        <div class="plus">➕</div>
+        <div class="coin"><div style="font-size:56px;">🪙</div><p>新挖到的比特币</p></div>
+        <div class="plus">➕</div>
+        <div class="coin"><div style="font-size:56px;">🧾</div><p>这一页账的手续费</p></div>
+      </div>
+      <p style="text-align:center;margin-top:22px;color:#9fb0ff;font-size:18px;">新币就是这样"发行"出来的 —— 这是唯一的造币方式</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="tag">⚙️ 挖矿同时干了<span>三件事</span></div>
+    <div class="card">
+      <div class="grid">
+        <div class="gcard"><div class="emoji">📝</div><h3>记账</h3><p>把大家的转账<br>打包成一页新账</p></div>
+        <div class="gcard"><div class="emoji">🔒</div><h3>上锁</h3><p>猜数字的答案<br>成为这一页的"封条"</p></div>
+        <div class="gcard"><div class="emoji">🛡️</div><h3>防赖账</h3><p>想改旧账？<br>得重新猜后面所有页</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="why">
+      <div class="tag">❓ 为什么叫"挖矿"？</div>
+      <div class="card why">
+        <div class="picks">⛏️🖥️⚡</div>
+        <div class="eq">费电费机器挖出稀缺品</div>
+        <p>和挖金子一样：投入大、产出有限、越挖越难<br>所以新币叫「挖出来的」，参与者叫「矿工」</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="summary">
+      <p>
+        挖矿 = <b>用算力猜数字，抢记账权</b> 🎲<br>
+        猜中 → 记账 + <b>拿新币奖励</b> 💰<br>
+        全网因此有了一本 <b>没人能作弊的公共账本</b> 📒<br>
+        <span class="warn">⚠️ 代价：极其费电，这是它最大的争议</span>
+      </p>
+    </div>
+  </section>
+
+  <p class="footer">区块链 ELI5 · 挖矿篇 · 零基础友好 🤖</p>
+</main>
+</body>
+</html>

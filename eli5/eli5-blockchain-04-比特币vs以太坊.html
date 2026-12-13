@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>区块链 ELI5 #4：比特币 vs 以太坊</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#0f1220; color:#fff; }
+  .hero { text-align:center; padding:60px 20px 30px; background:linear-gradient(160deg,#1a1f3d,#0f1220); }
+  .hero .ep { display:inline-block; background:#f7931a; color:#111; font-weight:800; padding:6px 18px; border-radius:999px; font-size:16px; letter-spacing:2px; }
+  .hero h1 { font-size:clamp(34px,7vw,60px); margin:20px 0 12px; }
+  .hero p { font-size:clamp(18px,3vw,26px); color:#9fb0ff; font-weight:600; }
+  main { max-width:1000px; margin:0 auto; padding:30px 16px 60px; }
+  section { margin:48px 0; }
+  .tag { font-size:clamp(22px,4vw,32px); font-weight:800; margin-bottom:24px; text-align:center; }
+  .tag span { color:#ffd60a; }
+  .card { background:#1b2040; border-radius:24px; padding:32px 16px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+  table { width:100%; border-collapse:collapse; }
+  th,td { padding:16px 10px; text-align:center; font-size:clamp(15px,2.4vw,19px); border-bottom:1px solid #2a3160; }
+  th { font-size:clamp(18px,3vw,24px); }
+  th.btc { color:#f7931a; } th.eth { color:#8c8cff; }
+  td:first-child { color:#9fb0ff; font-weight:bold; }
+  .analogy { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .analogy .box { flex:1 1 300px; max-width:430px; border-radius:20px; padding:26px; text-align:center; }
+  .analogy .b1 { background:#2a2214; border:3px solid #f7931a; }
+  .analogy .b2 { background:#1e1e3d; border:3px solid #8c8cff; }
+  .analogy .ico { font-size:64px; }
+  .analogy h3 { font-size:24px; margin:14px 0 8px; }
+  .analogy .b1 h3 { color:#f7931a; } .analogy .b2 h3 { color:#8c8cff; }
+  .analogy p { font-size:18px; color:#e8e8f5; }
+  .next { text-align:center; margin-top:40px; font-size:20px; color:#9fb0ff; }
+  .next b { color:#ffd60a; }
+  .footer { text-align:center; color:#6b7396; padding:30px 0 50px; font-size:15px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="ep">EPISODE 4 / 8</span>
+  <h1>比特币 vs 以太坊</h1>
+  <p><b style="color:#f7931a">数字黄金 🪙</b> vs <b style="color:#8c8cff">世界电脑 💻</b></p>
+</div>
+
+<main>
+
+<!-- 类比 -->
+<section>
+  <div class="tag">🎭 一个类比<span>讲清楚</span></div>
+  <div class="analogy">
+    <div class="box b1">
+      <div class="ico">🏦</div>
+      <h3>比特币 = 黄金保险柜</h3>
+      <p>只干一件事：存钱、转账<br>总量 2100 万枚，永不增发<br><b>简单、专一、抗通胀</b></p>
+    </div>
+    <div class="box b2">
+      <div class="ico">📱</div>
+      <h3>以太坊 = 智能手机</h3>
+      <p>不只是一笔账，还能<b style="color:#8c8cff">装 APP</b><br>程序员可在上面写自动执行的程序<br><b>可编程、生态爆炸</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 对比表 -->
+<section>
+  <div class="tag">📊 关键差异<span>一表看完</span></div>
+  <div class="card">
+    <table>
+      <tr><th></th><th class="btc">🪙 比特币 BTC</th><th class="eth">💻 以太坊 ETH</th></tr>
+      <tr><td>定位</td><td>数字黄金 / 价值储存</td><td>去中心化应用平台</td></tr>
+      <tr><td>核心能力</td><td>转账 + 记账</td><td>跑智能合约（链上 APP）</td></tr>
+      <tr><td>总量</td><td>2100 万枚，固定</td><td>无硬上限，通胀受控</td></tr>
+      <tr><td>出块速度</td><td>约 10 分钟</td><td>约 12 秒</td></tr>
+      <tr><td>共识</td><td>PoW 挖矿</td><td>PoS 质押（2022 年转制）</td></tr>
+      <tr><td>类比</td><td>黄金 / 保险柜</td><td>手机 / 应用商店</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- PoS 预告补充 -->
+<section>
+  <div class="tag">🥩 以太坊不挖矿了？改成<span>质押吃利息</span></div>
+  <div class="card" style="text-align:center">
+    <p style="font-size:clamp(18px,3vw,24px);line-height:2">
+      押 32 ETH 当"保证金" → 被选为记账员<br>
+      诚实记账 → <b style="color:#3ddc97">赚利息</b> ｜ 作恶 → <b style="color:#ff5c7a">没收保证金</b><br>
+      <span style="font-size:17px;color:#9fb0ff">省电 99.9%，但"拼钱多"取代了"拼算力"</span>
+    </p>
+  </div>
+</section>
+
+<!-- 总结 -->
+<section>
+  <div class="tag">🧠 <span>一句话</span>记住本期</div>
+  <div class="card" style="text-align:center">
+    <p style="font-size:22px;line-height:2.2">
+      BTC 是<b style="color:#f7931a">存值的黄金</b>，只做钱这一件事<br>
+      ETH 是<b style="color:#8c8cff">可编程的平台</b>，链上 APP 都跑在它上面
+    </p>
+  </div>
+  <p class="next">▶ 下一期：<b>钱包与私钥——你的钥匙就是一切 🔑</b>（丢 = 全没）</p>
+</section>
+
+</main>
+<div class="footer">区块链 ELI5 图解系列 · EP4 · 零基础友好 🤖</div>
+</body>
+</html>

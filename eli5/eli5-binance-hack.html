@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELI5：币安 63 亿美元被盗事件</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#0d1117; color:#e6edf3; }
+  .hero { background:linear-gradient(160deg,#1a0b2e 0%,#0d1117 60%,#1a0b2e 100%); text-align:center; padding:60px 24px 50px; }
+  .hero .tag { display:inline-block; background:#f85149; color:#fff; font-size:15px; font-weight:700; padding:6px 18px; border-radius:20px; letter-spacing:2px; }
+  .hero h1 { font-size:44px; margin:24px 0 12px; line-height:1.25; }
+  .hero h1 .num { color:#f85149; font-size:56px; }
+  .hero p.sub { font-size:18px; color:#8b949e; }
+  .hero .chain { display:flex; justify-content:center; gap:14px; margin-top:36px; flex-wrap:wrap; }
+  .hero .chain span { font-size:15px; background:#21262d; border:1px solid #30363d; padding:8px 16px; border-radius:8px; color:#c9d1d9; }
+  .wrap { max-width:1000px; margin:0 auto; padding:24px; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:20px; padding:44px 36px; margin:28px 0; }
+  .card .step { font-size:14px; font-weight:700; letter-spacing:3px; margin-bottom:10px; }
+  .card h2 { font-size:30px; margin-bottom:28px; line-height:1.3; }
+  .red { color:#f85149; } .blue { color:#58a6ff; } .green { color:#3fb950; } .yellow { color:#d29922; } .purple { color:#bc8cff; }
+  .flow { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin:20px 0; }
+  .node { border-radius:14px; padding:20px 18px; text-align:center; min-width:150px; }
+  .node .ico { font-size:44px; }
+  .node .t { font-size:18px; font-weight:700; margin-top:8px; }
+  .node .d { font-size:14px; color:#8b949e; margin-top:4px; }
+  .arrow { font-size:32px; color:#8b949e; }
+  .stat { display:flex; justify-content:space-around; text-align:center; flex-wrap:wrap; gap:16px; margin-top:8px; }
+  .stat .box { background:#0d1117; border:1px solid #30363d; border-radius:14px; padding:22px 30px; min-width:180px; }
+  .stat .v { font-size:38px; font-weight:800; }
+  .stat .k { font-size:14px; color:#8b949e; margin-top:6px; }
+  .bars { margin:24px auto 0; max-width:760px; }
+  .bar-row { display:flex; align-items:center; gap:14px; margin:12px 0; }
+  .bar-row .label { width:190px; text-align:right; font-size:15px; color:#c9d1d9; flex-shrink:0; }
+  .bar-row .bar { height:26px; border-radius:6px; display:flex; align-items:center; padding-left:10px; font-size:13px; font-weight:700; color:#0d1117; white-space:nowrap; }
+  .vs { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .vs .col { flex:1; min-width:300px; border-radius:16px; padding:28px 24px; text-align:center; }
+  .vs .col h3 { font-size:22px; margin-bottom:18px; }
+  .vs .col li { list-style:none; font-size:16px; margin:12px 0; color:#c9d1d9; }
+  .lesson { display:flex; gap:16px; align-items:flex-start; margin:16px 0; }
+  .lesson .n { font-size:26px; font-weight:800; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#0d1117; }
+  .lesson .tx b { font-size:18px; }
+  .lesson .tx p { font-size:15px; color:#8b949e; margin-top:4px; line-height:1.6; }
+  .footer { text-align:center; padding:40px 20px 60px; color:#8b949e; font-size:16px; }
+  @media (max-width:640px){ .hero h1{font-size:32px} .hero h1 .num{font-size:40px} .card h2{font-size:22px} .node{min-width:120px} }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="tag">史上最大加密货币盗窃案</div>
+  <h1><span class="num">63 亿</span>美元<br>20 分钟被搬空</h1>
+  <p class="sub">2026年10月，全球最大交易所币安遭黑客攻击</p>
+  <div class="chain">
+    <span>💸 ≈ 419 亿人民币</span>
+    <span>⛓️ 横跨 10 条区块链</span>
+    <span>⏱️ 主要失窃仅 20 分钟</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- CARD 1 发生了什么 -->
+<div class="card">
+  <div class="step red">STEP 1 · 发生了什么</div>
+  <h2>黑客从币安的<span class="red">"零钱口袋"</span><br>直接把钱搬走了</h2>
+  <div class="flow">
+    <div class="node" style="background:#1c2128;border:2px solid #f85149;">
+      <div class="ico">🏦</div>
+      <div class="t">币安</div>
+      <div class="d">全球最大交易所<br>保管着千万人资产</div>
+    </div>
+    <div class="arrow">➡️</div>
+    <div class="node" style="background:#2d1214;border:2px solid #f85149;">
+      <div class="ico">🔓</div>
+      <div class="t">热钱包</div>
+      <div class="d">联网的"零钱口袋"<br>方便日常提币</div>
+    </div>
+    <div class="arrow">➡️</div>
+    <div class="node" style="background:#1a2e1a;border:2px solid #3fb950;">
+      <div class="ico">🥷</div>
+      <div class="t">黑客</div>
+      <div class="d">批量授权<br>一扫而空</div>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="box"><div class="v red">167,464</div><div class="k">枚 ETH 被转走</div></div>
+    <div class="box"><div class="v red">63</div><div class="k">种代币同时被扫</div></div>
+    <div class="box"><div class="v red">3分24秒</div><div class="k">核心转账完成时间</div></div>
+  </div>
+</div>
+
+<!-- CARD 2 怎么偷的 -->
+<div class="card">
+  <div class="step yellow">STEP 2 · 怎么偷的</div>
+  <h2>不是砸保险柜，是<span class="yellow">骗银行职员</span><br>亲手把门打开</h2>
+  <div class="flow">
+    <div class="node" style="background:#2b2210;border:2px solid #d29922;">
+      <div class="ico">💻</div>
+      <div class="t">入侵工程师电脑</div>
+      <div class="d">一名运维的笔记本<br>成了突破口</div>
+    </div>
+    <div class="arrow">➡️</div>
+    <div class="node" style="background:#2b2210;border:2px solid #d29922;">
+      <div class="ico">✍️</div>
+      <div class="t">诱导钱包签字</div>
+      <div class="d">利用以太坊新特性<br>EIP-7702 批量授权</div>
+    </div>
+    <div class="arrow">➡️</div>
+    <div class="node" style="background:#1a2e1a;border:2px solid #3fb950;">
+      <div class="ico">🧹</div>
+      <div class="t">50 条授权一扫空</div>
+      <div class="d">签名系统被渗透<br>私钥根本没丢</div>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="box"><div class="v yellow">EIP-7702</div><div class="k">以太坊新特性：一次签名授权多笔交易</div></div>
+    <div class="box"><div class="v yellow">便利 ↔ 风险</div><div class="k">新功能越强大，被骗一次损失越大</div></div>
+  </div>
+</div>
+
+<!-- CARD 3 谁干的 -->
+<div class="card">
+  <div class="step purple">STEP 3 · 谁干的</div>
+  <h2>FBI 指认：<span class="purple">朝鲜 Lazarus</span> 黑客组织</h2>
+  <div class="bars">
+    <div class="bar-row"><div class="label">Ronin Bridge 2022</div><div class="bar" style="width:22%;background:#bc8cff;">6.2 亿美元</div></div>
+    <div class="bar-row"><div class="label">Bybit 2025</div><div class="bar" style="width:43%;background:#bc8cff;">15 亿美元</div></div>
+    <div class="bar-row"><div class="label">币安 2026</div><div class="bar" style="width:100%;background:#f85149;">63 亿美元 🔥</div></div>
+  </div>
+  <p style="text-align:center;color:#8b949e;font-size:16px;margin-top:24px;">朝鲜黑客累计盗取超 <b style="color:#bc8cff;font-size:22px;">30 亿+</b> 美元加密资产<br>用于绕过国际制裁 · 惯用手法高度相似</p>
+</div>
+
+<!-- CARD 4 对比 -->
+<div class="card">
+  <div class="step blue">STEP 4 · 冷思考</div>
+  <h2>号称"去中心化"的交易所<br>命脉其实是<span class="blue">中心化的</span></h2>
+  <div class="vs">
+    <div class="col" style="background:#1a2332;border:2px solid #58a6ff;">
+      <h3>🏛️ 中心化交易所 CEX</h3>
+      <ul>
+        <li>🔑 币在别人手里（"帮你保管"）</li>
+        <li>🖥️ 靠运维系统 + 签名基础设施</li>
+        <li>💥 单点故障：一台笔记本被黑 → 63 亿</li>
+      </ul>
+    </div>
+    <div class="col" style="background:#1a2e1a;border:2px solid #3fb950;">
+      <h3>🗝️ 自托管钱包</h3>
+      <ul>
+        <li>🔑 币在自己手里</li>
+        <li>🧊 大额放冷钱包，不上网</li>
+        <li>⚠️ 代价：自己弄丢钥匙没人救</li>
+      </ul>
+    </div>
+  </div>
+  <p style="text-align:center;color:#8b949e;font-size:18px;margin-top:26px;">币圈老话：Not your keys, not your coins<br><b style="color:#e6edf3;">钥匙不在你手里，币就不算你的</b></p>
+</div>
+
+<!-- CARD 5 结局与教训 -->
+<div class="card">
+  <div class="step green">STEP 5 · 结局与教训</div>
+  <h2>家底厚，扛住了；<br>但<span class="green">信任账户又被扣了一次款</span></h2>
+  <div class="lesson"><div class="n" style="background:#3fb950;">1</div><div class="tx"><b>损失已弥补约八成</b><p>币安动用 SAFU 保险基金等约 50 亿美元兜底，计划周末恢复提款</p></div></div>
+  <div class="lesson"><div class="n" style="background:#3fb950;">2</div><div class="tx"><b>最薄弱的环节永远是"人"</b><p>不是链上密码学被破解，而是一名工程师的终端被入侵</p></div></div>
+  <div class="lesson"><div class="n" style="background:#3fb950;">3</div><div class="tx"><b>新功能 = 新攻击面</b><p>EIP-7702 这类协议升级，安全审计永远追不上攻击者的想象力</p></div></div>
+  <div class="lesson"><div class="n" style="background:#3fb950;">4</div><div class="tx"><b>普通人的启示</b><p>大额资产放冷钱包；警惕任何"签名授权"请求；一次签名可能等于交出整个钱包</p></div></div>
+</div>
+
+</div>
+
+<div class="footer">一句话总结：不是加密技术输了，是<b style="color:#f85149;">人的系统</b>输了 🤖</div>
+
+</body>
+</html>

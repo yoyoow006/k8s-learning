@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>没有监控的 K8s，等于裸奔</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 23 篇</div>
+  <h1>没有监控的 K8s，<br>等于集群裸奔</h1>
+  <p class="sub">Prometheus + Grafana：<br>给集群配一套「体检系统」</p>
+  <svg viewBox="0 0 900 320">
+    <rect x="30" y="40" width="390" height="240" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="225" y="85" text-anchor="middle" fill="#ff6b6b" font-size="26" font-weight="bold">❌ 没有体检系统</text>
+    <text x="225" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">哪个节点快「发烧」不知道</text>
+    <text x="225" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">Pod 疯狂重启没人发现</text>
+    <text x="225" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">用户投诉了才知道出事</text>
+    <text x="225" y="245" text-anchor="middle" fill="#ff6b6b" font-size="21" font-weight="bold">出事全靠玄学 🙀</text>
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <rect x="480" y="40" width="390" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="85" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">✅ 配上体检系统</text>
+    <text x="675" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">定期抽血：指标自动采集</text>
+    <text x="675" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">化验存档：TSDB 时序库</text>
+    <text x="675" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">危急值报警：先于用户发现</text>
+    <text x="675" y="245" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">Prometheus = 化验科 🩺</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 四个维度 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">01 · 体检查什么</div>
+  <h2>四个科室，一层都不能少 🏥</h2>
+  <p class="sub">K8s 监控的四个维度，记住就够用</p>
+  <div class="grid2">
+    <div class="card">
+      <b style="font-size:19px;color:#2f6fed">🏢 基础设施（Node）</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">大楼体检：CPU / 内存 / 磁盘<br><span class="em">node-exporter</span>：每个节点派一个</p>
+    </div>
+    <div class="card">
+      <b style="font-size:19px;color:#ffd54a">📦 容器（Pod）</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">房间检查：资源 / OOM / 重启<br><span class="em">cAdvisor</span>：kubelet 内置免安装</p>
+    </div>
+    <div class="card">
+      <b style="font-size:19px;color:#5dd97c">🧑‍💻 应用（业务）</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">住户体检：QPS / 延迟 / 错误率<br><span class="em">/metrics</span>：应用自己报数</p>
+    </div>
+    <div class="card">
+      <b style="font-size:19px;color:#8b5cf6">🗂️ 集群状态（对象）</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">档案核对：副本数 / PVC / HPA<br><span class="em">kube-state-metrics</span>：翻译官</p>
+    </div>
+  </div>
+  <p class="footer-note">后面所有的告警规则和面板，都是围绕这四个维度展开 —— 先记科室，再记指标</p>
+</div>
+
+<!-- SECTION 3: Prometheus -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">02 · 化验科</div>
+  <h2>Prometheus：主动上门抽血 💉</h2>
+  <p class="sub">Pull 模型 —— 化验科定期来抽，不用每个科室自己跑腿送样本</p>
+  <svg viewBox="0 0 900 300">
+    <rect x="40" y="60" width="180" height="55" rx="12" fill="#1a2e3a" stroke="#2f6fed" stroke-width="2"/>
+    <text x="130" y="95" text-anchor="middle" fill="#e8ecf3" font-size="15">🏢 node-exporter</text>
+    <rect x="40" y="125" width="180" height="55" rx="12" fill="#1a2e3a" stroke="#2f6fed" stroke-width="2"/>
+    <text x="130" y="160" text-anchor="middle" fill="#e8ecf3" font-size="15">📦 kubelet 指标</text>
+    <rect x="40" y="190" width="180" height="55" rx="12" fill="#1a2e3a" stroke="#2f6fed" stroke-width="2"/>
+    <text x="130" y="225" text-anchor="middle" fill="#e8ecf3" font-size="15">🧑‍💻 应用 /metrics</text>
+    <rect x="330" y="70" width="240" height="160" rx="16" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="450" y="118" text-anchor="middle" font-size="30">🩺</text>
+    <text x="450" y="152" text-anchor="middle" fill="#ffd54a" font-size="19" font-weight="bold">Prometheus</text>
+    <text x="450" y="180" text-anchor="middle" fill="#9fb0c9" font-size="14">TSDB 存档 + PromQL 查询</text>
+    <text x="450" y="205" text-anchor="middle" fill="#9fb0c9" font-size="14">定期 Pull 采集</text>
+    <rect x="680" y="90" width="180" height="55" rx="12" fill="#1a2e3a" stroke="#2f6fed" stroke-width="2"/>
+    <text x="770" y="125" text-anchor="middle" fill="#e8ecf3" font-size="15">🗂️ kube-state-metrics</text>
+    <rect x="680" y="155" width="180" height="55" rx="12" fill="#1a2e3a" stroke="#2f6fed" stroke-width="2"/>
+    <text x="770" y="190" text-anchor="middle" fill="#e8ecf3" font-size="15">📦 更多目标…</text>
+    <path d="M 225 87 L 325 87" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 325 87 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 225 152 L 325 152" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 325 152 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 225 217 L 325 217" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 325 217 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 675 117 L 575 117" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 575 117 l 12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 675 182 L 575 182" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 575 182 l 12 -7 l 0 14 z" fill="#5dd97c"/>
+    <text x="450" y="272" text-anchor="middle" fill="#8496b3" font-size="15">抽血是定时的：Pod 建了销了，名单自动更新，不用手改配置</text>
+  </svg>
+  <p class="footer-note">体检名单声明式管理：<span class="em">ServiceMonitor</span> 一写，Prometheus 自动去采 —— 这就是为云原生而生的服务发现</p>
+</div>
+
+<!-- SECTION 4: 四种指标 -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">03 · 四种数据</div>
+  <h2>体检单上就四种数 📊</h2>
+  <p class="sub">搞懂类型，PromQL 才不会写错</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🚗</div>
+      <b style="font-size:18px;color:#2f6fed">Counter 计数器</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">像<span class="em">里程表</span>：只增不减<br>请求总数、错误总数</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🏎️</div>
+      <b style="font-size:18px;color:#ffd54a">Gauge 瞬时值</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">像<span class="em">速度表</span>：可增可减<br>当前内存、CPU 使用率</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">📊</div>
+      <b style="font-size:18px;color:#5dd97c">Histogram 分布</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">按桶分组统计<br>延迟分布 → 算出 P99</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">📐</div>
+      <b style="font-size:18px;color:#8b5cf6">Summary 分位数</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">客户端直接算好分位数<br>用得少，知道就行</p>
+    </div>
+  </div>
+  <p class="footer-note">一句话：<span class="em">Counter 看增速，Gauge 看当下</span> —— rate() 只喂 Counter</p>
+</div>
+
+<!-- SECTION 5: Grafana + 告警 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">04 · 大屏 &amp; 报警</div>
+  <h2>Prometheus 做饭，Grafana 摆盘 🍽️</h2>
+  <p class="sub">一个管采集存储，一个管好看好懂</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📺</div>
+      <b style="font-size:19px;color:#ffd54a">Grafana 报告大屏</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">体检报告墙，一眼看全局<br>别自己画：<span class="em">输入模板 ID 直接导入</span><br>如 15760 集群总览</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🚨</div>
+      <b style="font-size:19px;color:#ff6b6b">Alertmanager 危急值报警</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px"><span class="em">分组</span> 合并 / <span class="em">抑制</span> 连带<br><span class="em">静默</span> 维护期 / <span class="em">路由</span> 分级</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="pill"><b>P0 立即电话</b>系统不可用 ☎️</div>
+    <div class="pill"><b>P1 15 分钟内</b>错误率飙升 🔥</div>
+    <div class="pill"><b>P2 / P3 稍后</b>磁盘 85% / 70% 📌</div>
+  </div>
+  <p class="footer-note">好告警的标准：凌晨 3 点被叫醒时，心里是<span class="em">感激</span>而不是想骂人 —— 只告警需要人动手的事</p>
+</div>
+
+<!-- SECTION 6: 黄金指标 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">05 · 必查项目</div>
+  <h2>黄金指标：体检必查四项 ⭐</h2>
+  <p class="sub">Google SRE 说：其他指标再多，这四个必须看</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">⏱️</div>
+      <b style="font-size:18px;color:#ffd54a">延迟 Duration</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">慢比挂更可怕<br>用户以为卡死了</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🚦</div>
+      <b style="font-size:18px;color:#2f6fed">流量 Rate</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">QPS / 请求量<br>负载的直接体现</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">❌</div>
+      <b style="font-size:18px;color:#ff6b6b">错误 Errors</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">5xx / 业务错误<br>直接影响体验</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🌡️</div>
+      <b style="font-size:18px;color:#5dd97c">饱和度 Saturation</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">资源用了多少<br>接近满载 = 定时炸弹</p>
+    </div>
+  </div>
+  <p class="footer-note">怎么选口径？对外服务用 <span class="em">RED</span>（Rate / Errors / Duration），对内资源用 <span class="em">USE</span>（Utilization / Saturation / Errors）—— 两套配合，基本全覆盖</p>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">06 · 总结</div>
+  <h2>一条命令装齐全家桶 🎯</h2>
+  <p class="sub">监控全景，一张卡片记住</p>
+  <div class="card" style="text-align:center">
+    <p style="font-size:23px; line-height:1.7">
+    <span style="color:#2f6fed;font-weight:700">四维度</span> = 大楼 / 房间 / 住户 / 档案 🏥<br>
+    <span style="color:#ffd54a;font-weight:700">Prometheus</span> = 抽血化验 + 存档 💉<br>
+    <span style="color:#5dd97c;font-weight:700">Grafana</span> = 报告大屏 📺<br>
+    <span style="color:#ff6b6b;font-weight:700">Alertmanager</span> = 危急值报警 🚨</p>
+  </div>
+  <div class="cmd" style="margin-top:20px">helm install kps prometheus-community/kube-prometheus-stack \
+  --namespace monitoring --create-namespace
+# Prom + Grafana + 告警 + 采集器，一键全装 ✅</div>
+  <p class="footer-note" style="margin-top:14px">监控只回答「发生了什么」；「为什么」要靠日志和链路追踪 —— 后面几篇见 👋</p>
+</div>
+
+</body>
+</html>

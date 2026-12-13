@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>区块链 ELI5 #2：区块怎么连成链？</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#0f1220; color:#fff; }
+  .hero { text-align:center; padding:60px 20px 30px; background:linear-gradient(160deg,#1a1f3d,#0f1220); }
+  .hero .ep { display:inline-block; background:#3ddc97; color:#111; font-weight:800; padding:6px 18px; border-radius:999px; font-size:16px; letter-spacing:2px; }
+  .hero h1 { font-size:clamp(34px,7vw,64px); margin:20px 0 12px; }
+  .hero p { font-size:clamp(18px,3vw,26px); color:#9fb0ff; font-weight:600; }
+  main { max-width:1000px; margin:0 auto; padding:30px 16px 60px; }
+  section { margin:48px 0; }
+  .tag { font-size:clamp(22px,4vw,32px); font-weight:800; margin-bottom:24px; text-align:center; }
+  .tag span { color:#ffd60a; }
+  .card { background:#1b2040; border-radius:24px; padding:32px 12px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+  svg { width:100%; height:auto; display:block; }
+  .demo { text-align:center; }
+  .demo .hash { font-family:monospace; font-size:clamp(14px,2.5vw,20px); background:#0a0d1c; border:2px solid #4aa8ff; border-radius:12px; padding:10px 14px; margin:14px auto; max-width:560px; word-break:break-all; color:#8fd0ff; }
+  .demo .arrow { font-size:34px; margin:8px 0; }
+  .demo input { font-size:18px; padding:10px 16px; border-radius:10px; border:2px solid #4a5aa8; background:#0a0d1c; color:#fff; width:min(90%,420px); text-align:center; }
+  .demo button { font-size:18px; padding:10px 24px; margin-left:10px; border-radius:10px; border:none; background:#ffd60a; color:#111; font-weight:800; cursor:pointer; }
+  .next { text-align:center; margin-top:40px; font-size:20px; color:#9fb0ff; }
+  .next b { color:#ffd60a; }
+  .footer { text-align:center; color:#6b7396; padding:30px 0 50px; font-size:15px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="ep">EPISODE 2 / 8</span>
+  <h1>区块怎么连成链？</h1>
+  <p>秘密武器：<b style="color:#ffd60a">哈希（Hash）</b>——数据的"指纹"</p>
+</div>
+
+<main>
+
+<!-- 1 哈希是什么 -->
+<section>
+  <div class="tag">👆 哈希 = 数据的<span>指纹</span></div>
+  <div class="card demo">
+    <p style="font-size:20px;color:#9fb0ff">任何数据 → 搅拌机 → 固定长度的一串乱码</p>
+    <div class="arrow">⬇️</div>
+    <input id="in" value="小明转小红10元" oninput="calc()">
+    <button onclick="demoChange()">试试改一个字</button>
+    <div class="arrow">⬇️</div>
+    <div class="hash" id="out">…</div>
+    <p style="font-size:18px;color:#3ddc97">✨ 内容变一丁点，指纹完全变样</p>
+  </div>
+</section>
+
+<!-- 2 指纹锁链 -->
+<section>
+  <div class="tag">🔗 每个区块都<span>装着上一个区块的指纹</span></div>
+  <div class="card">
+    <svg viewBox="0 0 960 420">
+      <defs>
+        <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#ffd60a"/>
+        </marker>
+      </defs>
+      <g font-family="monospace,sans-serif" text-anchor="middle">
+        <!-- block 1 -->
+        <rect x="30" y="60" width="240" height="150" rx="18" fill="#1c3524" stroke="#3ddc97" stroke-width="3"/>
+        <text x="150" y="95" font-size="20" fill="#3ddc97" font-weight="bold">区块 #1</text>
+        <text x="150" y="130" font-size="17" fill="#fff">交易：小明→小红 10元</text>
+        <text x="150" y="165" font-size="15" fill="#8fd0ff">我的指纹</text>
+        <text x="150" y="190" font-size="15" fill="#8fd0ff" font-weight="bold">0000a7f3…</text>
+        <!-- arrow -->
+        <line x1="270" y1="135" x2="330" y2="135" stroke="#ffd60a" stroke-width="4" marker-end="url(#ar2)"/>
+        <text x="300" y="120" font-size="14" fill="#ffd60a">指纹</text>
+        <!-- block 2 -->
+        <rect x="335" y="60" width="240" height="150" rx="18" fill="#20304d" stroke="#4aa8ff" stroke-width="3"/>
+        <text x="455" y="95" font-size="20" fill="#4aa8ff" font-weight="bold">区块 #2</text>
+        <text x="455" y="130" font-size="17" fill="#fff">上一块指纹：0000a7f3…</text>
+        <text x="455" y="165" font-size="15" fill="#8fd0ff">我的指纹</text>
+        <text x="455" y="190" font-size="15" fill="#8fd0ff" font-weight="bold">0000c92e…</text>
+        <!-- arrow -->
+        <line x1="575" y1="135" x2="635" y2="135" stroke="#ffd60a" stroke-width="4" marker-end="url(#ar2)"/>
+        <text x="605" y="120" font-size="14" fill="#ffd60a">指纹</text>
+        <!-- block 3 -->
+        <rect x="640" y="60" width="240" height="150" rx="18" fill="#20304d" stroke="#4aa8ff" stroke-width="3"/>
+        <text x="760" y="95" font-size="20" fill="#4aa8ff" font-weight="bold">区块 #3</text>
+        <text x="760" y="130" font-size="17" fill="#fff">上一块指纹：0000c92e…</text>
+        <text x="760" y="165" font-size="15" fill="#8fd0ff">我的指纹</text>
+        <text x="760" y="190" font-size="15" fill="#8fd0ff" font-weight="bold">00001d8b…</text>
+        <!-- caption -->
+        <text x="480" y="255" font-size="22" fill="#9fb0ff" font-weight="bold">每块都"咬"着上一块的指纹 → 环环相扣</text>
+        <!-- tamper demo -->
+        <rect x="335" y="300" width="240" height="70" rx="18" fill="#2a1b2e" stroke="#ff5c7a" stroke-width="3"/>
+        <text x="455" y="330" font-size="18" fill="#ff5c7a" font-weight="bold">😈 偷改区块#1的内容</text>
+        <text x="455" y="358" font-size="16" fill="#fff">#1 指纹变了 → #2 对不上 → 断裂！</text>
+        <text x="760" y="345" font-size="34">💥</text>
+        <text x="180" y="345" font-size="18" fill="#3ddc97">后面的所有区块全部作废</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- 3 难度 -->
+<section>
+  <div class="tag">🪙 指纹还有个怪癖：<span>开头必须有很多 0</span></div>
+  <div class="card demo">
+    <div class="hash" style="border-color:#ff5c7a">7f3a…　❌ 不合格</div>
+    <div class="hash" style="border-color:#ffd60a">0000a7f3…　✅ 开头凑够 0 才算过关</div>
+    <p style="font-size:20px;color:#9fb0ff;max-width:640px;margin:16px auto">
+      矿工只能拼命换数字"掷骰子"，直到撞出一个合格的指纹<br>
+      → 这就是 <b style="color:#ffd60a">挖矿（PoW）</b>，下一期详解！
+    </p>
+  </div>
+</section>
+
+<!-- 总结 -->
+<section>
+  <div class="tag">🧠 <span>三句话</span>记住本期</div>
+  <div class="card" style="text-align:center">
+    <p style="font-size:22px;line-height:2.4">
+      ① 哈希 = 数据的<b style="color:#ffd60a">指纹</b>，变一点就全变<br>
+      ② 每块装着<b style="color:#4aa8ff">上一块的指纹</b> → 链条环环相扣<br>
+      ③ 改历史 = 指纹断裂 = <b style="color:#ff5c7a">当场被抓</b>
+    </p>
+  </div>
+  <p class="next">▶ 下一期：<b>谁来记账？矿工为什么愿意白干活？</b>⛏️</p>
+</section>
+
+</main>
+<div class="footer">区块链 ELI5 图解系列 · EP2 · 零基础友好 🤖</div>
+
+<script>
+function hash(str){
+  let h=0x811c9dc5;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+  let s=h.toString(16).padStart(8,'0');
+  for(let r=0;r<3;r++){ let g=0; for(let i=0;i<str.length+r;i++){ g=(g*31+str.charCodeAt(i%str.length)*(r+7))>>>0; } s+=g.toString(16).padStart(8,'0'); }
+  return s.slice(0,40);
+}
+function calc(){ document.getElementById('out').textContent=hash(document.getElementById('in').value); }
+function demoChange(){ const i=document.getElementById('in'); i.value += '!'; calc(); }
+calc();
+</script>
+</body>
+</html>

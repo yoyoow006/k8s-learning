@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K8s 核心概念：一张图全记住</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 2 篇</div>
+  <h1>K8s 核心概念：<br>一张图全记住</h1>
+  <p class="sub">K8s 文档像动物园，概念多如牛毛。<br>但顶流就这几个，一次认清。</p>
+  <svg viewBox="0 0 900 340">
+    <!-- zoo chaos -->
+    <rect x="30" y="30" width="840" height="100" rx="16" fill="#1a2334" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="70" y="72" fill="#ff6b6b" font-size="20" font-weight="bold">官方文档 = 动物园 🐻</text>
+    <text x="70" y="105" fill="#9fb0c9" font-size="16">Pod · Deployment · Service · Ingress · PV · DaemonSet · Job …</text>
+    <!-- must-know box -->
+    <rect x="30" y="160" width="400" height="150" rx="16" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="230" y="200" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">🟢 必知必会（4 个）</text>
+    <text x="230" y="240" text-anchor="middle" fill="#e8ecf3" font-size="19">Pod · Deployment</text>
+    <text x="230" y="275" text-anchor="middle" fill="#e8ecf3" font-size="19">Service · Node</text>
+    <!-- later box -->
+    <rect x="470" y="160" width="400" height="150" rx="16" fill="#1a2334" stroke="#5f7392" stroke-width="2"/>
+    <text x="670" y="200" text-anchor="middle" fill="#9fb0c9" font-size="22" font-weight="bold">🟡🔴 先放一放</text>
+    <text x="670" y="240" text-anchor="middle" fill="#9fb0c9" font-size="18">Namespace · Label · ConfigMap</text>
+    <text x="670" y="275" text-anchor="middle" fill="#9fb0c9" font-size="18">Ingress · PV/PVC · StatefulSet</text>
+  </svg>
+  <p class="footer-note">全文用一个类比贯穿：<span class="em">K8s = 一家公司</span></p>
+</div>
+
+<!-- SECTION 2: Cluster / Node -->
+<div class="section">
+  <div class="tag">01 · 大本营</div>
+  <h2>Cluster 和 Node：总部与大楼</h2>
+  <p class="sub">公司 = 集群，楼 = 机器。层级记牢：Cluster → Node → Pod</p>
+  <svg viewBox="0 0 900 400">
+    <!-- cluster outline -->
+    <rect x="30" y="30" width="840" height="340" rx="22" fill="none" stroke="#2f6fed" stroke-width="4" stroke-dasharray="12 8"/>
+    <text x="60" y="70" fill="#2f6fed" font-size="22" font-weight="bold">Cluster 🏢 公司园区（对外是一个整体）</text>
+    <!-- master -->
+    <rect x="60" y="100" width="250" height="240" rx="16" fill="#1a2334" stroke="#ffd54a" stroke-width="3"/>
+    <text x="185" y="140" text-anchor="middle" fill="#ffd54a" font-size="20" font-weight="bold">Master 节点</text>
+    <text x="185" y="168" text-anchor="middle" fill="#9fb0c9" font-size="16">总部大楼 · 只决策不干活</text>
+    <g font-size="16" fill="#e8ecf3">
+      <text x="185" y="205" text-anchor="middle">🛎️ API Server 前台</text>
+      <text x="185" y="240" text-anchor="middle">📋 Scheduler 排班 HR</text>
+      <text x="185" y="275" text-anchor="middle">👨‍💼 Controller 部门经理</text>
+      <text x="185" y="310" text-anchor="middle">🗄️ etcd 档案室</text>
+    </g>
+    <!-- workers -->
+    <rect x="350" y="100" width="250" height="240" rx="16" fill="#1a2334" stroke="#5dd97c" stroke-width="3"/>
+    <text x="475" y="140" text-anchor="middle" fill="#5dd97c" font-size="20" font-weight="bold">Worker 1</text>
+    <text x="475" y="168" text-anchor="middle" fill="#9fb0c9" font-size="16">分公司 · 真正干活</text>
+    <g font-size="16" fill="#e8ecf3">
+      <text x="475" y="205" text-anchor="middle">🤵 kubelet 管家</text>
+      <text x="475" y="240" text-anchor="middle">☎️ kube-proxy 总机</text>
+      <text x="475" y="280" text-anchor="middle" font-size="24">📦 📦</text>
+      <text x="475" y="312" text-anchor="middle" fill="#8496b3" font-size="14">Pod Pod</text>
+    </g>
+    <rect x="620" y="100" width="220" height="240" rx="16" fill="#1a2334" stroke="#5dd97c" stroke-width="3"/>
+    <text x="730" y="140" text-anchor="middle" fill="#5dd97c" font-size="20" font-weight="bold">Worker 2</text>
+    <text x="730" y="280" text-anchor="middle" font-size="24">📦 📦</text>
+    <text x="730" y="312" text-anchor="middle" fill="#8496b3" font-size="14">Pod Pod</text>
+  </svg>
+  <div class="card" style="text-align:center">
+    <p style="font-size:22px">层级口诀：<span class="em">Cluster &gt; Node &gt; Pod &gt; 容器</span><br>
+    <span style="color:#9fb0c9;font-size:18px">园区 &gt; 大楼 &gt; 宿舍 &gt; 室友</span></p>
+  </div>
+</div>
+
+<!-- SECTION 3: Pod -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c;color:#122b1e">02 · 最重要</div>
+  <h2>Pod：不是容器，是宿舍 🛏️</h2>
+  <p class="sub">如果只能记住一个概念，就是它。容器 = 室友，宿舍 = Pod</p>
+  <svg viewBox="0 0 900 340">
+    <!-- single pod -->
+    <rect x="40" y="40" width="380" height="250" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="230" y="85" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">一间宿舍 · 一个室友（最常见）</text>
+    <rect x="180" y="110" width="100" height="120" rx="12" fill="#1e3d2c" stroke="#5dd97c"/>
+    <text x="230" y="160" text-anchor="middle" font-size="30">🐘</text>
+    <text x="230" y="200" text-anchor="middle" fill="#e8ecf3" font-size="16">业务容器</text>
+    <text x="230" y="265" text-anchor="middle" fill="#9fb0c9" font-size="15">独享 IP · 共享宿舍一切</text>
+    <!-- multi pod -->
+    <rect x="480" y="40" width="380" height="250" rx="18" fill="#1a2334" stroke="#8b5cf6" stroke-width="3"/>
+    <text x="670" y="85" text-anchor="middle" fill="#8b5cf6" font-size="22" font-weight="bold">一间宿舍 · 几个室友（协作）</text>
+    <rect x="510" y="110" width="100" height="120" rx="12" fill="#233248" stroke="#8b5cf6"/>
+    <text x="560" y="160" text-anchor="middle" font-size="30">🐘</text>
+    <text x="560" y="200" text-anchor="middle" fill="#e8ecf3" font-size="15">主服务</text>
+    <rect x="625" y="110" width="100" height="120" rx="12" fill="#233248" stroke="#8b5cf6"/>
+    <text x="675" y="160" text-anchor="middle" font-size="30">📝</text>
+    <text x="675" y="200" text-anchor="middle" fill="#e8ecf3" font-size="15">日志收集</text>
+    <rect x="740" y="110" width="100" height="120" rx="12" fill="#233248" stroke="#8b5cf6"/>
+    <text x="790" y="160" text-anchor="middle" font-size="30">🛡️</text>
+    <text x="790" y="200" text-anchor="middle" fill="#e8ecf3" font-size="15">网络代理</text>
+    <text x="670" y="265" text-anchor="middle" fill="#9fb0c9" font-size="15">同 IP · 同存储 · 同生共死</text>
+  </svg>
+  <div class="card">
+    <p style="font-size:20px;line-height:1.6">为什么多包一层？两个原因：<br>
+    ① 有些容器<span class="em">天生绑在一起</span>（共享网络和存储）<br>
+    ② K8s 不想被 Docker 绑死，Pod 是<span class="ok">通用外壳</span></p>
+  </div>
+</div>
+
+<!-- SECTION 4: Deployment -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a;color:#1a2334">03 · 管理者</div>
+  <h2>Deployment：靠谱的项目经理 👔</h2>
+  <p class="sub">裸 Pod 是临时工，挂了没人管。有经理才安心</p>
+  <svg viewBox="0 0 900 360">
+    <!-- manager -->
+    <rect x="330" y="30" width="240" height="100" rx="16" fill="#1a2334" stroke="#ffd54a" stroke-width="3"/>
+    <text x="450" y="72" text-anchor="middle" font-size="30">👔</text>
+    <text x="450" y="110" text-anchor="middle" fill="#ffd54a" font-size="19" font-weight="bold">Deployment 项目经理</text>
+    <!-- pods -->
+    <g>
+      <rect x="80"  y="220" width="130" height="100" rx="14" fill="#233248"/>
+      <text x="145" y="262" text-anchor="middle" font-size="28">🐘</text>
+      <text x="145" y="300" text-anchor="middle" fill="#9fb0c9" font-size="15">Pod 1</text>
+      <rect x="260" y="220" width="130" height="100" rx="14" fill="#233248"/>
+      <text x="325" y="262" text-anchor="middle" font-size="28">🐘</text>
+      <text x="325" y="300" text-anchor="middle" fill="#9fb0c9" font-size="15">Pod 2</text>
+      <rect x="440" y="220" width="130" height="100" rx="14" fill="#3a1e1e" stroke="#ff6b6b"/>
+      <text x="505" y="262" text-anchor="middle" font-size="28">💀</text>
+      <text x="505" y="300" text-anchor="middle" fill="#ff6b6b" font-size="15">Pod 3 挂了</text>
+      <rect x="620" y="220" width="130" height="100" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-dasharray="6 4"/>
+      <text x="685" y="262" text-anchor="middle" font-size="28">✨</text>
+      <text x="685" y="300" text-anchor="middle" fill="#5dd97c" font-size="15">自动补一个</text>
+    </g>
+    <path d="M 450 130 L 145 215" stroke="#ffd54a" stroke-width="2" fill="none"/>
+    <path d="M 450 130 L 325 215" stroke="#ffd54a" stroke-width="2" fill="none"/>
+    <path d="M 450 130 L 505 215" stroke="#ffd54a" stroke-width="2" fill="none"/>
+    <path d="M 450 130 L 685 215" stroke="#ffd54a" stroke-width="2" fill="none"/>
+    <text x="505" y="185" fill="#5dd97c" font-size="17" font-weight="bold">发现少一个 → 立刻招新</text>
+  </svg>
+  <div class="grid3">
+    <div class="pill" style="width:100%"><b>少了就补</b>要 3 个就必须是 3 个</div>
+    <div class="pill" style="width:100%"><b>滚动更新</b>一个一个换，不停服</div>
+    <div class="pill" style="width:100%"><b>一键回滚</b>新版翻车就退回旧版</div>
+  </div>
+</div>
+
+<!-- SECTION 5: Service -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">04 · 联络方式</div>
+  <h2>Service：永远打得通的总机 ☎️</h2>
+  <p class="sub">Pod 的 IP 天天变，就像朋友天天换手机号 —— 怎么打？</p>
+  <svg viewBox="0 0 900 360">
+    <!-- caller -->
+    <rect x="40" y="130" width="200" height="100" rx="16" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="140" y="172" text-anchor="middle" font-size="28">🧑‍💻</text>
+    <text x="140" y="210" text-anchor="middle" fill="#e8ecf3" font-size="16">只记总机号：固定不变</text>
+    <!-- service -->
+    <rect x="320" y="110" width="220" height="140" rx="18" fill="#233248" stroke="#8b5cf6" stroke-width="3"/>
+    <text x="430" y="155" text-anchor="middle" font-size="30">☎️</text>
+    <text x="430" y="192" text-anchor="middle" fill="#8b5cf6" font-size="19" font-weight="bold">Service 前台总机</text>
+    <text x="430" y="222" text-anchor="middle" fill="#9fb0c9" font-size="14">固定 IP + DNS 名字</text>
+    <!-- pods -->
+    <g>
+      <rect x="640" y="40"  width="200" height="70" rx="12" fill="#1a2334"/>
+      <text x="740" y="82" text-anchor="middle" fill="#e8ecf3" font-size="16">Pod A · IP: 10.1.1.5</text>
+      <rect x="640" y="145" width="200" height="70" rx="12" fill="#1a2334"/>
+      <text x="740" y="187" text-anchor="middle" fill="#e8ecf3" font-size="16">Pod B · IP: 10.2.8.3</text>
+      <rect x="640" y="250" width="200" height="70" rx="12" fill="#1a2334"/>
+      <text x="740" y="292" text-anchor="middle" fill="#e8ecf3" font-size="16">Pod C · IP: 10.1.9.2</text>
+    </g>
+    <path d="M 240 180 C 290 180 290 75 640 75" stroke="#2f6fed" fill="none" stroke-width="2"/>
+    <path d="M 540 180 L 640 180" stroke="#5dd97c" stroke-width="3" fill="none"/>
+    <path d="M 540 180 C 590 180 590 285 640 285" stroke="#2f6fed" fill="none" stroke-width="2"/>
+    <text x="590" y="165" fill="#5dd97c" font-size="15" font-weight="bold">自动轮流分派</text>
+  </svg>
+  <div class="card" style="text-align:center">
+    <p style="font-size:20px">IP 变了？Pod 挂了？<span class="ok">总机永远不变</span>，背后自动换人接听</p>
+    <p class="footer-note">按标签 <span class="em">app=nginx</span> 自动找到所有 Pod，动态维护名单</p>
+  </div>
+</div>
+
+<!-- SECTION 6: 三兄弟 -->
+<div class="section">
+  <div class="tag">05 · 日常三件套</div>
+  <h2>Namespace · Label · ConfigMap</h2>
+  <p class="sub">频率很高的配角，认识一下脸</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:46px">🚪</div>
+      <b style="font-size:20px;color:#ffd54a">Namespace</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">公司里的部门<br>各占一层楼，互不打扰<br><span class="ok">资源隔离</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:46px">🏷️</div>
+      <b style="font-size:20px;color:#ffd54a">Label</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">快递标签<br>贴在资源上，按标签找人<br><span class="ok">K8s 万能胶水</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:46px">🔑</div>
+      <b style="font-size:20px;color:#ffd54a">ConfigMap / Secret</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">工牌 vs 保险柜钥匙<br>配置和密码单独存<br><span class="ok">不打进镜像</span></p>
+    </div>
+  </div>
+  <svg viewBox="0 0 900 130" style="margin-top:10px">
+    <rect x="30" y="20" width="840" height="90" rx="14" fill="#1a2334"/>
+    <text x="450" y="58" text-anchor="middle" fill="#e8ecf3" font-size="18">Deployment 用 Label 找 Pod，Service 也用 Label 找 Pod</text>
+    <text x="450" y="92" text-anchor="middle" fill="#ffd54a" font-size="18" font-weight="bold">Label + Selector = K8s 里所有的"关联关系"</text>
+  </svg>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">06 · 总结</div>
+  <h2>一句话记住每个概念</h2>
+  <p class="sub">公司类比版速查表</p>
+  <div class="grid2">
+    <div class="pill" style="width:100%"><b>Cluster</b>公司园区 —— 一组机器的集合</div>
+    <div class="pill" style="width:100%"><b>Node</b>大楼 —— 集群里的每台机器</div>
+    <div class="pill" style="width:100%"><b>Pod</b>宿舍 —— 最小调度单元（不是容器！）</div>
+    <div class="pill" style="width:100%"><b>Deployment</b>项目经理 —— 管理 Pod 生死</div>
+    <div class="pill" style="width:100%"><b>Service</b>前台总机 —— 稳定访问入口</div>
+    <div class="pill" style="width:100%"><b>Label</b>快递标签 —— K8s 万能胶水</div>
+  </div>
+  <div class="card" style="text-align:center;margin-top:24px">
+    <p style="font-size:24px;line-height:1.6">核心哲学：<br>你只说<span class="em">"我要什么"</span>（声明式）<br>K8s 负责<span class="ok">"怎么做"</span></p>
+  </div>
+  <div class="cmd">下集预告：亲手搭一个 K8s 集群 —— 10 分钟，泡面刚好泡开 🍜</div>
+</div>
+
+</body>
+</html>

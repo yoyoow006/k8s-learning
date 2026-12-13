@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一张图搞懂 K8s：凭什么统治云计算</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 1 篇</div>
+  <h1>一张图搞懂：<br>K8s 凭什么统治云计算</h1>
+  <p class="sub">不写一行命令，只讲一个故事：<br>为什么全世界大厂都用 Kubernetes？</p>
+  <svg viewBox="0 0 900 320">
+    <!-- chaos side -->
+    <rect x="20" y="40" width="380" height="240" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="210" y="85" text-anchor="middle" fill="#ff6b6b" font-size="28" font-weight="bold">❌ 100 台服务器</text>
+    <text x="210" y="125" text-anchor="middle" fill="#e8ecf3" font-size="19">凌晨三点 · 服务挂了</text>
+    <text x="210" y="160" text-anchor="middle" fill="#e8ecf3" font-size="19">一台一台 SSH 排查</text>
+    <text x="210" y="195" text-anchor="middle" fill="#e8ecf3" font-size="19">配置全都不一样</text>
+    <text x="210" y="240" text-anchor="middle" fill="#ff6b6b" font-size="22" font-weight="bold">运维 = 救火队员</text>
+    <!-- arrow -->
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- k8s side -->
+    <rect x="500" y="40" width="380" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="690" y="85" text-anchor="middle" fill="#5dd97c" font-size="28" font-weight="bold">✅ K8s 管着它们</text>
+    <text x="690" y="125" text-anchor="middle" fill="#e8ecf3" font-size="19">挂了？自动重启</text>
+    <text x="690" y="160" text-anchor="middle" fill="#e8ecf3" font-size="19">流量大？自动扩容</text>
+    <text x="690" y="195" text-anchor="middle" fill="#e8ecf3" font-size="19">更新？不停机滚动</text>
+    <text x="690" y="240" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">运维 = 系统设计师</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 灾难故事 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">01 · 痛在哪</div>
+  <h2>老张的凌晨三点</h2>
+  <p class="sub">3 台服务器岁月静好，涨到 100 台直接崩溃</p>
+  <svg viewBox="0 0 900 300">
+    <!-- timeline -->
+    <line x1="60" y1="70" x2="840" y2="70" stroke="#5f7392" stroke-width="4"/>
+    <circle cx="120" cy="70" r="16" fill="#5dd97c"/>
+    <circle cx="420" cy="70" r="16" fill="#ffd54a"/>
+    <circle cx="760" cy="70" r="16" fill="#ff6b6b"/>
+    <text x="120" y="120" text-anchor="middle" fill="#9fb0c9" font-size="17">3 台服务器</text>
+    <text x="120" y="146" text-anchor="middle" fill="#5dd97c" font-size="18" font-weight="bold">手动管，没问题</text>
+    <text x="420" y="120" text-anchor="middle" fill="#9fb0c9" font-size="17">疫情爆发 · 30 台</text>
+    <text x="420" y="146" text-anchor="middle" fill="#ffd54a" font-size="18" font-weight="bold">开始手忙脚乱</text>
+    <text x="760" y="120" text-anchor="middle" fill="#9fb0c9" font-size="17">120 台服务器</text>
+    <text x="760" y="146" text-anchor="middle" fill="#ff6b6b" font-size="18" font-weight="bold">复杂度爆炸 💥</text>
+    <!-- pain cards -->
+    <g>
+      <rect x="60" y="180" width="180" height="90" rx="14" fill="#1a2334"/>
+      <text x="150" y="215" text-anchor="middle" font-size="26">📞</text>
+      <text x="150" y="250" text-anchor="middle" fill="#e8ecf3" font-size="16">半夜被电话吵醒</text>
+      <rect x="260" y="180" width="180" height="90" rx="14" fill="#1a2334"/>
+      <text x="350" y="215" text-anchor="middle" font-size="26">🖥️</text>
+      <text x="350" y="250" text-anchor="middle" fill="#e8ecf3" font-size="16">100 台挨个 SSH</text>
+      <rect x="460" y="180" width="180" height="90" rx="14" fill="#1a2334"/>
+      <text x="550" y="215" text-anchor="middle" font-size="26">🌀</text>
+      <text x="550" y="250" text-anchor="middle" fill="#e8ecf3" font-size="16">配置漂移 · 诡异 bug</text>
+      <rect x="660" y="180" width="180" height="90" rx="14" fill="#1a2334"/>
+      <text x="750" y="215" text-anchor="middle" font-size="26">🌧️</text>
+      <text x="750" y="250" text-anchor="middle" fill="#e8ecf3" font-size="16">扩容像雨天挖沟</text>
+    </g>
+  </svg>
+  <p class="footer-note">老张原话："机器从 3 台到 100 台，工作量 ×30，<span class="em">复杂度 ×300</span>"</p>
+</div>
+
+<!-- SECTION 3: Docker 集装箱 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">02 · 第一位英雄</div>
+  <h2>Docker = 软件世界的集装箱 📦</h2>
+  <p class="sub">不管里面装什么，箱子规格统一，到哪都能跑</p>
+  <svg viewBox="0 0 900 300">
+    <!-- VM vs Container -->
+    <rect x="30" y="30" width="400" height="240" rx="18" fill="#1a2334" stroke="#5f7392" stroke-width="2"/>
+    <text x="230" y="70" text-anchor="middle" fill="#e8ecf3" font-size="22" font-weight="bold">虚拟机 = 搬整个公寓 🏢</text>
+    <g>
+      <rect x="60" y="100" width="100" height="120" rx="10" fill="#233248"/>
+      <rect x="180" y="100" width="100" height="120" rx="10" fill="#233248"/>
+      <rect x="300" y="100" width="100" height="120" rx="10" fill="#233248"/>
+      <text x="110" y="135" text-anchor="middle" font-size="16" fill="#9fb0c9">App</text>
+      <text x="110" y="165" text-anchor="middle" font-size="15" fill="#ffd54a">完整OS</text>
+      <text x="110" y="195" text-anchor="middle" font-size="14" fill="#8496b3">GB 级</text>
+      <text x="230" y="135" text-anchor="middle" font-size="16" fill="#9fb0c9">App</text>
+      <text x="230" y="165" text-anchor="middle" font-size="15" fill="#ffd54a">完整OS</text>
+      <text x="230" y="195" text-anchor="middle" font-size="14" fill="#8496b3">GB 级</text>
+      <text x="350" y="135" text-anchor="middle" font-size="16" fill="#9fb0c9">App</text>
+      <text x="350" y="165" text-anchor="middle" font-size="15" fill="#ffd54a">完整OS</text>
+      <text x="350" y="195" text-anchor="middle" font-size="14" fill="#8496b3">GB 级</text>
+    </g>
+    <text x="230" y="250" text-anchor="middle" fill="#9fb0c9" font-size="15">启动：分钟级 · 每个都带全套家电</text>
+    <rect x="470" y="30" width="400" height="240" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+    <text x="670" y="70" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">容器 = 打包行李箱 🧳</text>
+    <g>
+      <rect x="500" y="100" width="100" height="120" rx="10" fill="#1e3d2c"/>
+      <rect x="620" y="100" width="100" height="120" rx="10" fill="#1e3d2c"/>
+      <rect x="740" y="100" width="100" height="120" rx="10" fill="#1e3d2c"/>
+      <text x="550" y="140" text-anchor="middle" font-size="16" fill="#9fb0c9">App</text>
+      <text x="550" y="170" text-anchor="middle" font-size="15" fill="#5dd97c">共享OS</text>
+      <text x="550" y="198" text-anchor="middle" font-size="14" fill="#8496b3">MB 级</text>
+      <text x="670" y="140" text-anchor="middle" font-size="16" fill="#9fb0c9">App</text>
+      <text x="670" y="170" text-anchor="middle" font-size="15" fill="#5dd97c">共享OS</text>
+      <text x="670" y="198" text-anchor="middle" font-size="14" fill="#8496b3">MB 级</text>
+      <text x="790" y="140" text-anchor="middle" font-size="16" fill="#9fb0c9">App</text>
+      <text x="790" y="170" text-anchor="middle" font-size="15" fill="#5dd97c">共享OS</text>
+      <text x="790" y="198" text-anchor="middle" font-size="14" fill="#8496b3">MB 级</text>
+    </g>
+    <text x="670" y="250" text-anchor="middle" fill="#5dd97c" font-size="15">启动：秒级 · 轻巧 · "在我电脑能跑"魔咒消失</text>
+  </svg>
+</div>
+
+<!-- SECTION 4: Docker 的烦恼 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">03 · 新的烦恼</div>
+  <h2>容器多了，谁来管？</h2>
+  <p class="sub">Docker 解决了"怎么装"，没解决"怎么管"</p>
+  <svg viewBox="0 0 900 340">
+    <!-- many containers, no manager -->
+    <g>
+      <rect x="80"  y="60"  width="70" height="50" rx="8" fill="#1e3d2c" stroke="#5dd97c"/>
+      <rect x="180" y="60"  width="70" height="50" rx="8" fill="#1e3d2c" stroke="#5dd97c"/>
+      <rect x="280" y="60"  width="70" height="50" rx="8" fill="#3a1e1e" stroke="#ff6b6b"/>
+      <rect x="380" y="60"  width="70" height="50" rx="8" fill="#1e3d2c" stroke="#5dd97c"/>
+      <rect x="80"  y="140" width="70" height="50" rx="8" fill="#1e3d2c" stroke="#5dd97c"/>
+      <rect x="180" y="140" width="70" height="50" rx="8" fill="#3a1e1e" stroke="#ff6b6b"/>
+      <rect x="280" y="140" width="70" height="50" rx="8" fill="#1e3d2c" stroke="#5dd97c"/>
+      <rect x="380" y="140" width="70" height="50" rx="8" fill="#1e3d2c" stroke="#5dd97c"/>
+      <text x="115" y="92"  text-anchor="middle" font-size="24">📦</text>
+      <text x="215" y="92"  text-anchor="middle" font-size="24">📦</text>
+      <text x="315" y="92"  text-anchor="middle" font-size="24">💀</text>
+      <text x="415" y="92"  text-anchor="middle" font-size="24">📦</text>
+      <text x="115" y="172" text-anchor="middle" font-size="24">📦</text>
+      <text x="215" y="172" text-anchor="middle" font-size="24">💀</text>
+      <text x="315" y="172" text-anchor="middle" font-size="24">📦</text>
+      <text x="415" y="172" text-anchor="middle" font-size="24">📦</text>
+    </g>
+    <text x="265" y="230" text-anchor="middle" fill="#9fb0c9" font-size="17">两个挂了（💀）—— 你发现了吗？谁来重启？</text>
+    <!-- questions -->
+    <g font-size="17" fill="#e8ecf3">
+      <text x="620" y="80">❓ 哪些在跑、哪些停了</text>
+      <text x="620" y="130">❓ 机器宕机，容器谁来拉起</text>
+      <text x="620" y="180">❓ 流量暴涨，怎么快速加容器</text>
+      <text x="620" y="230">❓ 发新版，怎么不停服</text>
+    </g>
+    <text x="450" y="310" text-anchor="middle" fill="#ffd54a" font-size="22" font-weight="bold">痛苦只是换了形式 —— 你需要一个"指挥官"</text>
+  </svg>
+</div>
+
+<!-- SECTION 5: K8s 登场 -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">04 · 指挥官登场</div>
+  <h2>K8s = 容器世界的智慧园区大脑 🧠</h2>
+  <p class="sub">你只说"我要什么"，它负责"怎么做到"</p>
+  <svg viewBox="0 0 900 380">
+    <!-- you -->
+    <rect x="40" y="40" width="220" height="120" rx="16" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="150" y="90" text-anchor="middle" font-size="34">🧑‍💻</text>
+    <text x="150" y="130" text-anchor="middle" fill="#e8ecf3" font-size="18" font-weight="bold">你说：我要 3 个服务</text>
+    <text x="150" y="200" text-anchor="middle" fill="#5f7392" font-size="40">⬇</text>
+    <text x="150" y="245" text-anchor="middle" fill="#9fb0c9" font-size="15">一份 YAML 声明文件</text>
+    <!-- k8s brain -->
+    <rect x="340" y="150" width="220" height="110" rx="16" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="450" y="195" text-anchor="middle" font-size="34">☸️</text>
+    <text x="450" y="235" text-anchor="middle" fill="#5dd97c" font-size="18" font-weight="bold">K8s 大脑 7×24 值班</text>
+    <!-- outcomes -->
+    <g>
+      <rect x="620" y="30"  width="260" height="70" rx="12" fill="#1a2334"/>
+      <text x="750" y="60"  text-anchor="middle" font-size="16" fill="#e8ecf3">🏭 自动调度：挑最合适的机器</text>
+      <rect x="620" y="110" width="260" height="70" rx="12" fill="#1a2334"/>
+      <text x="750" y="140" text-anchor="middle" font-size="16" fill="#e8ecf3">🩺 自愈：挂了秒级拉起</text>
+      <rect x="620" y="190" width="260" height="70" rx="12" fill="#1a2334"/>
+      <text x="750" y="220" text-anchor="middle" font-size="16" fill="#e8ecf3">📈 弹性：流量大自动扩容</text>
+      <rect x="620" y="270" width="260" height="70" rx="12" fill="#1a2334"/>
+      <text x="750" y="300" text-anchor="middle" font-size="16" fill="#e8ecf3">🔄 滚动更新：不停服换版本</text>
+    </g>
+    <path d="M 560 205 C 590 205 590 65 620 65" stroke="#5dd97c" fill="none" stroke-width="2"/>
+    <path d="M 560 205 L 620 145" stroke="#5dd97c" fill="none" stroke-width="2"/>
+    <path d="M 560 205 L 620 225" stroke="#5dd97c" fill="none" stroke-width="2"/>
+    <path d="M 560 205 C 590 205 590 305 620 305" stroke="#5dd97c" fill="none" stroke-width="2"/>
+  </svg>
+  <p class="footer-note">K8s = Kubernetes，希腊语"舵手" ⛵。缩写 K8s = K + 中间省略 8 个字母 + s</p>
+</div>
+
+<!-- SECTION 6: 餐厅经理六件事 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">05 · 它到底会干啥</div>
+  <h2>一个餐厅经理的六项绝活 🍽️</h2>
+  <p class="sub">服务员 = 容器，经理 = K8s</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🤒</div>
+      <b style="font-size:19px;color:#ffd54a">有人请假？</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">自动叫人顶上<br><span class="ok">故障自愈</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">💥</div>
+      <b style="font-size:19px;color:#ffd54a">客人爆满？</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">自动调人帮忙<br><span class="ok">弹性扩缩容</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🗺️</div>
+      <b style="font-size:19px;color:#ffd54a">新人报到？</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">自动熟悉后厨位置<br><span class="ok">服务发现</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">⚖️</div>
+      <b style="font-size:19px;color:#ffd54a">50 桌客人？</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">均匀分给每个服务员<br><span class="ok">负载均衡</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📋</div>
+      <b style="font-size:19px;color:#ffd54a">换新菜单？</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">一批一批换，不停业<br><span class="ok">滚动更新</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📢</div>
+      <b style="font-size:19px;color:#ffd54a">改特价菜？</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">群里发公告，全员同步<br><span class="ok">配置管理</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: 为什么 K8s 赢 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">06 · 为什么是它</div>
+  <h2>K8s 赢得很彻底：市占 90%+ <svg viewBox="0 0 24 24" width="28" height="28" style="display:inline;vertical-align:-4px"><path d="M5 16 L3 20 L10 20 L8 16 Z" fill="#ffd54a"/><rect x="9.5" y="9" width="5" height="11" fill="#ffd54a"/><path d="M12 3 L14 8 L19 8 L15 11 L16.5 16 L12 12.8 L7.5 16 L9 11 L5 8 L10 8 Z" fill="#ffd54a"/></svg></h2>
+  <p class="sub">不是最简单的，是最扛得住的</p>
+  <div class="grid3">
+    <div class="pill"><b>Docker Swarm</b>简单但小场面 🥉</div>
+    <div class="pill"><b>Mesos</b>太重太难啃 🥈</div>
+    <div class="pill"><b>Nomad</b>优雅但生态小 🥈</div>
+  </div>
+  <div class="card" style="margin-top:24px; text-align:center">
+    <div class="big-num">20 亿 / 周</div>
+    <p style="color:#9fb0c9;font-size:17px;margin-top:6px">Google 每周启动的容器数 —— K8s 的"爷爷" Borg 从 2003 年就开始管容器</p>
+  </div>
+  <div class="card" style="text-align:center">
+    <p style="font-size:24px; line-height:1.5">一句话总结：<br>
+    K8s 让运维从<span class="bad">"救火队员"</span>变成 <span class="ok">"系统设计师"</span> 🧑‍🎨</p>
+    <p class="footer-note" style="margin-top:16px">你负责设计系统该有的样子，K8s 负责 7×24 保证它一直是那个样子</p>
+  </div>
+  <div class="cmd">下集预告：K8s 里最核心的 6 个概念，一张图全记住 📦🚢</div>
+</div>
+
+</body>
+</html>

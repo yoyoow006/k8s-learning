@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>镜像太大拉不动？瘦身全流程</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 32 篇</div>
+  <h1>镜像太大拉不动？<br>瘦身全流程</h1>
+  <p class="sub">YAML 里那行 image: xxx，<br>其实是一罐罐头从工厂到你嘴边</p>
+  <svg viewBox="0 0 900 300">
+    <!-- pipeline -->
+    <rect x="30" y="70" width="150" height="130" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="105" y="118" text-anchor="middle" font-size="30">📔</text>
+    <text x="105" y="150" text-anchor="middle" fill="#2f6fed" font-size="16" font-weight="bold">菜谱</text>
+    <text x="105" y="175" text-anchor="middle" fill="#9fb0c9" font-size="13">Dockerfile</text>
+    <rect x="210" y="70" width="150" height="130" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="285" y="118" text-anchor="middle" font-size="30">🏭</text>
+    <text x="285" y="150" text-anchor="middle" fill="#ffd54a" font-size="16" font-weight="bold">工厂加工</text>
+    <text x="285" y="175" text-anchor="middle" fill="#9fb0c9" font-size="13">docker build</text>
+    <rect x="390" y="70" width="150" height="130" rx="14" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="465" y="118" text-anchor="middle" font-size="30">🏷️</text>
+    <text x="465" y="150" text-anchor="middle" fill="#b39dff" font-size="16" font-weight="bold">贴标签</text>
+    <text x="465" y="175" text-anchor="middle" fill="#9fb0c9" font-size="13">Tag</text>
+    <rect x="570" y="70" width="150" height="130" rx="14" fill="#1a2334" stroke="#ff9f43" stroke-width="2"/>
+    <text x="645" y="118" text-anchor="middle" font-size="30">🏬</text>
+    <text x="645" y="150" text-anchor="middle" fill="#ff9f43" font-size="16" font-weight="bold">超市货架</text>
+    <text x="645" y="175" text-anchor="middle" fill="#9fb0c9" font-size="13">Registry 仓库</text>
+    <rect x="750" y="70" width="120" height="130" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="810" y="118" text-anchor="middle" font-size="30">🛒</text>
+    <text x="810" y="150" text-anchor="middle" fill="#5dd97c" font-size="16" font-weight="bold">顾客购买</text>
+    <text x="810" y="175" text-anchor="middle" fill="#9fb0c9" font-size="13">Pod 拉取 Pull</text>
+    <path d="M 180 135 L 205 135" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 205 135 l -11 -6 l 0 12 z" fill="#5f7392"/>
+    <path d="M 360 135 L 385 135" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 385 135 l -11 -6 l 0 12 z" fill="#5f7392"/>
+    <path d="M 540 135 L 565 135" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 565 135 l -11 -6 l 0 12 z" fill="#5f7392"/>
+    <path d="M 720 135 L 745 135" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 745 135 l -11 -6 l 0 12 z" fill="#5f7392"/>
+    <text x="450" y="255" text-anchor="middle" fill="#9fb0c9" font-size="17">三大痛点：<span class="bad">罐头太大（1.5GB）</span>· <span class="bad">标签混乱（全是 latest）</span>· <span class="bad">罐头过期（47 个漏洞）</span></text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 多阶段构建 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">01 · 多阶段构建</div>
+  <h2>搬整个厨房，只为吃碗面？🍜</h2>
+  <p class="sub">编译用大厨房，上桌只端菜</p>
+  <svg viewBox="0 0 900 300">
+    <!-- bad -->
+    <rect x="40" y="50" width="390" height="210" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="235" y="95" text-anchor="middle" fill="#ff6b6b" font-size="24" font-weight="bold">❌ 单阶段 = 搬整个厨房</text>
+    <text x="235" y="135" text-anchor="middle" fill="#e8ecf3" font-size="18">golang 工具链全套带走</text>
+    <text x="235" y="170" text-anchor="middle" fill="#e8ecf3" font-size="18">运行时根本用不上</text>
+    <text x="235" y="225" text-anchor="middle" fill="#ff6b6b" font-size="26" font-weight="bold">864 MB 🐘</text>
+    <!-- arrow -->
+    <text x="450" y="165" text-anchor="middle" fill="#5f7392" font-size="50">➜</text>
+    <!-- good -->
+    <rect x="470" y="50" width="390" height="210" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="665" y="95" text-anchor="middle" fill="#5dd97c" font-size="24" font-weight="bold">✅ 多阶段 = 只端菜上桌</text>
+    <text x="665" y="135" text-anchor="middle" fill="#e8ecf3" font-size="18">第一段：大厨房里编译</text>
+    <text x="665" y="170" text-anchor="middle" fill="#e8ecf3" font-size="18">第二段：空盘只装一个二进制</text>
+    <text x="665" y="225" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">≈ 15 MB 🐜（省 98%）</text>
+  </svg>
+  <div class="cmd" style="margin-top:20px">FROM golang AS builder        # 大厨房：编译
+FROM distroless/static        # 小餐盘：只有菜没厨房
+COPY --from=builder /app/myapp /myapp</div>
+</div>
+
+<!-- SECTION 3: 层缓存 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">02 · 层缓存</div>
+  <h2>货架摆放顺序 = 构建速度 📦</h2>
+  <p class="sub">常换的放外层，不常换的放里层</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px">🐢</div>
+      <b style="font-size:19px;color:#ff6b6b">错误顺序：120 秒</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">先拷源码 → 再装依赖<br>改一行代码<br><span class="bad">依赖全部重装</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px">🐇</div>
+      <b style="font-size:19px;color:#5dd97c">正确顺序：3 秒</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">先拷依赖清单 → 装依赖<br>再拷源码<br><span class="ok">依赖层缓存住，快 40 倍</span></p>
+    </div>
+  </div>
+  <svg viewBox="0 0 900 200" style="margin-top:22px">
+    <!-- cache layers -->
+    <rect x="120" y="30" width="660" height="44" rx="10" fill="#1a2e3a" stroke="#2f6fed" stroke-width="2"/>
+    <text x="450" y="58" text-anchor="middle" fill="#2f6fed" font-size="16" font-weight="bold">第 1 层：package.json（几乎不变 → 缓存长期有效）</text>
+    <rect x="120" y="82" width="660" height="44" rx="10" fill="#233248" stroke="#5dd97c" stroke-width="2"/>
+    <text x="450" y="110" text-anchor="middle" fill="#5dd97c" font-size="16" font-weight="bold">第 2 层：npm ci 装依赖（清单没变 → 直接复用）</text>
+    <rect x="120" y="134" width="660" height="44" rx="10" fill="#3a2e1a" stroke="#ffd54a" stroke-width="2"/>
+    <text x="450" y="162" text-anchor="middle" fill="#ffd54a" font-size="16" font-weight="bold">第 3 层：COPY 源码（天天变 → 只有这层重建 ⚡）</text>
+  </svg>
+  <p class="footer-note">别忘了 <span class="em">.dockerignore</span>：不然 node_modules、.git 甚至 .env 密码都会被打包进罐头 🙈</p>
+</div>
+
+<!-- SECTION 4: 标签规范 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">03 · 贴标签</div>
+  <h2>latest 不是「最新」是「甩锅」🏷️</h2>
+  <p class="sub">latest 只是个普通标签名，贴哪个罐头都行</p>
+  <svg viewBox="0 0 900 240">
+    <!-- latest bad -->
+    <rect x="40" y="40" width="390" height="160" rx="18" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="235" y="82" text-anchor="middle" fill="#ff6b6b" font-size="22" font-weight="bold">❌ my-app:latest</text>
+    <text x="235" y="118" text-anchor="middle" fill="#e8ecf3" font-size="17">像超市「今日特价」标签</text>
+    <text x="235" y="150" text-anchor="middle" fill="#9fb0c9" font-size="16">贴在哪罐上都行，不说明新鲜度</text>
+    <text x="235" y="185" text-anchor="middle" fill="#ff6b6b" font-size="17" font-weight="bold">想回滚？回滚到哪个 latest？😵</text>
+    <!-- semver good -->
+    <rect x="470" y="40" width="390" height="160" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="665" y="82" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">✅ v1.2.3 + git sha</text>
+    <text x="665" y="118" text-anchor="middle" fill="#e8ecf3" font-size="17">SemVer 给人读，SHA 给机器查</text>
+    <text x="665" y="150" text-anchor="middle" fill="#9fb0c9" font-size="16">回滚 = 把 v1.2.3 改成 v1.2.2</text>
+    <text x="665" y="185" text-anchor="middle" fill="#5dd97c" font-size="17" font-weight="bold">5 秒搞定，从容淡定 😎</text>
+  </svg>
+  <div class="cmd" style="margin-top:20px">my-app:v1.2.3        # 人看的版本号
+my-app:a3f8c21       # 机器查的 Git SHA（双标签一起贴）</div>
+</div>
+
+<!-- SECTION 5: 拉取策略 -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">04 · 拉取策略</div>
+  <h2>imagePullPolicy：买不买新货？🛒</h2>
+  <p class="sub">Pod 启动时，面对货架的三种态度</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px">🔍</div>
+      <b style="font-size:19px;color:#2f6fed">Always</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">每次都查货架<br>有新版就拿新版<br><span class="em">配 latest 标签专用</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px">🏠</div>
+      <b style="font-size:19px;color:#5dd97c">IfNotPresent</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">家里有就不出门<br>本地有缓存就不拉<br><span class="ok">生产环境推荐 ✅</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px">🚫</div>
+      <b style="font-size:19px;color:#ff6b6b">Never</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">永远不买<br>只用本地已有的<br><span class="em">离线环境专用</span></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px; text-align:center">
+    <div style="font-size:38px">🎫</div>
+    <b style="font-size:18px;color:#ffd54a">私有仓库 = 会员制超市</b>
+    <p style="color:#9fb0c9;font-size:15px;margin-top:6px">进店要会员卡（imagePullSecrets）<br>绑到 ServiceAccount 上一劳永逸</p>
+  </div>
+  <p class="footer-note">默认值陷阱：tag 是 <span class="bad">:latest</span> 默认 Always，其他 tag 默认 IfNotPresent —— 不显式写就是在赌默认值 🎲</p>
+</div>
+
+<!-- SECTION 6: 质检与签名 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">05 · 质检与签名</div>
+  <h2>上架前先过质检 🔬</h2>
+  <p class="sub">扫描不过，不许推上货架</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px">🔬</div>
+      <b style="font-size:18px;color:#ffd54a">Trivy 质检仪</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">扫 CVE 漏洞<br>只看 CRITICAL 红灯<br><span class="em">CI 里扫描不过就断流水线</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px">🔖</div>
+      <b style="font-size:18px;color:#2f6fed">Cosign 防伪标</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">给镜像盖签名章<br>部署时验章<br><span class="em">防有人调包罐头</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px">🏬</div>
+      <b style="font-size:18px;color:#5dd97c">Harbor 专卖店</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">企业级私有仓库<br>自带质检 + 权限 + 清理<br><span class="ok">CNCF 毕业项目</span></p>
+    </div>
+  </div>
+  <div class="cmd" style="margin-top:22px">trivy image --severity CRITICAL --exit-code 1 my-app:v1.2.3
+# 有 Critical 漏洞 → 退出码 1 → 流水线中断 🛑</div>
+</div>
+
+<!-- SECTION 7: 全流程总结 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">06 · 一条龙总结</div>
+  <h2>git push 一下，剩下全自动 🤖</h2>
+  <p class="sub">从菜谱到餐桌的完整流水线</p>
+  <svg viewBox="0 0 900 320">
+    <rect x="30" y="40" width="150" height="90" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="105" y="78" text-anchor="middle" font-size="24">👨‍💻</text>
+    <text x="105" y="108" text-anchor="middle" fill="#9fb0c9" font-size="14">git push</text>
+    <rect x="210" y="40" width="150" height="90" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="285" y="78" text-anchor="middle" font-size="24">🏭</text>
+    <text x="285" y="108" text-anchor="middle" fill="#9fb0c9" font-size="14">build 构建</text>
+    <rect x="390" y="40" width="150" height="90" rx="14" fill="#1a2334" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="465" y="78" text-anchor="middle" font-size="24">🔬</text>
+    <text x="465" y="108" text-anchor="middle" fill="#9fb0c9" font-size="14">scan 质检</text>
+    <rect x="570" y="40" width="150" height="90" rx="14" fill="#1a2334" stroke="#ff9f43" stroke-width="2"/>
+    <text x="645" y="78" text-anchor="middle" font-size="24">🏬</text>
+    <text x="645" y="108" text-anchor="middle" fill="#9fb0c9" font-size="14">push 上架</text>
+    <rect x="750" y="40" width="120" height="90" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="810" y="78" text-anchor="middle" font-size="24">🚀</text>
+    <text x="810" y="108" text-anchor="middle" fill="#9fb0c9" font-size="14">ArgoCD 部署</text>
+    <path d="M 180 85 L 205 85" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 205 85 l -11 -6 l 0 12 z" fill="#5f7392"/>
+    <path d="M 360 85 L 385 85" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 385 85 l -11 -6 l 0 12 z" fill="#5f7392"/>
+    <path d="M 540 85 L 565 85" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 565 85 l -11 -6 l 0 12 z" fill="#5f7392"/>
+    <path d="M 720 85 L 745 85" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 745 85 l -11 -6 l 0 12 z" fill="#5f7392"/>
+    <!-- second row -->
+    <rect x="210" y="180" width="480" height="90" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+    <text x="450" y="218" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">改 Manifest 里的 tag → git commit → Argo CD 自动同步</text>
+    <text x="450" y="250" text-anchor="middle" fill="#9fb0c9" font-size="15">Pod 按 IfNotPresent 拉新镜像，应用更新完成 ✅</text>
+    <path d="M 810 130 L 810 160 L 700 160" stroke="#5f7392" stroke-width="3" fill="none"/>
+    <path d="M 700 160 l 12 -6 l 0 12 z" fill="#5f7392"/>
+  </svg>
+  <div class="card" style="margin-top:22px; text-align:center">
+    <p style="font-size:22px; line-height:1.6"><span style="color:#2f6fed;font-weight:700">多阶段构建</span> 瘦身 🐜 · <span style="color:#ffd54a;font-weight:700">SemVer+SHA</span> 双标签 🏷️ · <span style="color:#5dd97c;font-weight:700">Trivy</span> 质检 🔬</p>
+    <p class="footer-note" style="margin-top:12px">罐头小 → 漏洞少、拉得快、回滚快 —— 三个痛点其实是一件事</p>
+  </div>
+  <div class="cmd" style="margin-top:22px">模块七收官 🎓 下集预告：Istio 服务网格 —— 不改一行代码，给所有服务加超能力 🕸️</div>
+</div>
+
+</body>
+</html>

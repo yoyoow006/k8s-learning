@@ -167,6 +167,8 @@ def rewrite_links(text: str, entry) -> str:
 def main(source_dir: Path = SOURCE_DIR_DEFAULT, docs_dir: Path = DOCS_DIR) -> int:
     source_dir = Path(source_dir)
     docs_dir = Path(docs_dir)
+    print("[WARN] build_docs.py 是旧版 Markdown 管线，会覆盖 ELI5 图解文章；"
+          "当前内容管线请使用 convert_eli5.py", file=sys.stderr)
     if not source_dir.is_dir():
         print(f"[ERROR] 源文章目录不存在：{source_dir}", file=sys.stderr)
         return 1

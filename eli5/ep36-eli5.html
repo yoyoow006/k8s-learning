@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单集群一崩全崩？学开连锁店</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 36 篇</div>
+  <h1>单集群一崩全崩？<br>学开连锁店</h1>
+  <p class="sub">管 100 个集群，要像总部管 100 家分店：<br>一张单子统一配货，各家店本地化经营</p>
+  <svg viewBox="0 0 900 320">
+    <!-- 单集群 -->
+    <rect x="30" y="40" width="390" height="240" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="225" y="85" text-anchor="middle" fill="#ff6b6b" font-size="26" font-weight="bold">❌ 孤注一掷的独门小店</text>
+    <text x="225" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">凌晨 2 点机房断电</text>
+    <text x="225" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">300 个服务全部离线</text>
+    <text x="225" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">手动切换，4 小时才恢复</text>
+    <text x="225" y="245" text-anchor="middle" fill="#ff6b6b" font-size="21" font-weight="bold">一崩全崩 😱</text>
+    <!-- arrow -->
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- 多集群 -->
+    <rect x="480" y="40" width="390" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="85" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">✅ 连锁经营的多集群</text>
+    <text x="675" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">北京店着火，上海店接客</text>
+    <text x="675" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">各地菜单本地化，合规无忧</text>
+    <text x="675" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">总部一张单，管所有店</text>
+    <text x="675" y="245" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">多集群 = 连锁经营 🏪</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 为什么开分店 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">01 · 为什么要开分店</div>
+  <h2>一家店撑不住的五个理由 🏪</h2>
+  <p class="sub">单集群的五大瓶颈，每条都在劝你开分店</p>
+  <svg viewBox="0 0 900 260">
+    <rect x="10" y="30" width="164" height="190" rx="14" fill="#1a2334" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="92" y="72" text-anchor="middle" font-size="28">🔥</text>
+    <text x="92" y="108" text-anchor="middle" fill="#ff6b6b" font-size="17" font-weight="bold">容灾</text>
+    <text x="92" y="138" text-anchor="middle" fill="#9fb0c9" font-size="13">店里着火</text>
+    <text x="92" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">全部烧光</text>
+    <rect x="188" y="30" width="164" height="190" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="270" y="72" text-anchor="middle" font-size="28">📏</text>
+    <text x="270" y="108" text-anchor="middle" fill="#ffd54a" font-size="17" font-weight="bold">规模</text>
+    <text x="270" y="138" text-anchor="middle" fill="#9fb0c9" font-size="13">上限 5000 节点</text>
+    <text x="270" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">客人再多挤爆店</text>
+    <rect x="366" y="30" width="164" height="190" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="448" y="72" text-anchor="middle" font-size="28">🌍</text>
+    <text x="448" y="108" text-anchor="middle" fill="#2f6fed" font-size="17" font-weight="bold">延迟</text>
+    <text x="448" y="138" text-anchor="middle" fill="#9fb0c9" font-size="13">顾客在法兰克福</text>
+    <text x="448" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">店在北京，慢 300ms</text>
+    <rect x="544" y="30" width="164" height="190" rx="14" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="626" y="72" text-anchor="middle" font-size="28">⚖️</text>
+    <text x="626" y="108" text-anchor="middle" fill="#8b5cf6" font-size="17" font-weight="bold">合规</text>
+    <text x="626" y="138" text-anchor="middle" fill="#9fb0c9" font-size="13">各地法规不同</text>
+    <text x="626" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">数据必须留在本地</text>
+    <rect x="722" y="30" width="164" height="190" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="804" y="72" text-anchor="middle" font-size="28">🧱</text>
+    <text x="804" y="108" text-anchor="middle" fill="#5dd97c" font-size="17" font-weight="bold">隔离</text>
+    <text x="804" y="138" text-anchor="middle" fill="#9fb0c9" font-size="13">装修施工压测</text>
+    <text x="804" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">别影响正营业的店</text>
+    <text x="450" y="248" text-anchor="middle" fill="#9fb0c9" font-size="16">多 Namespace = 一家店里砌隔间（软隔离）· 多集群 = 真分店（物理隔离）</text>
+  </svg>
+  <p class="footer-note">经验法则：需要<span class="em">"一家出事不影响另一家"</span>的隔离级别 → 上多集群</p>
+</div>
+
+<!-- SECTION 3: 两种管理模式 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">02 · 两种管理模式</div>
+  <h2>总部直营 vs 加盟平级 🏢</h2>
+  <p class="sub">多集群管理的两大流派</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:46px">🏙️</div>
+      <b style="font-size:20px;color:#2f6fed">Hub-Spoke 总部模式</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:10px;line-height:1.7">
+        一个总部（Hub）管所有分店（Spoke）<br>
+        菜单统一从中央厨房配货下发<br>
+        <span class="em">Karmada / Rancher Fleet</span><br>
+        <span class="ok">管得多、管得齐 ✅</span>
+      </p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:46px">🤝</div>
+      <b style="font-size:20px;color:#5dd97c">Multi-Primary 平级模式</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:10px;line-height:1.7">
+        所有店平等，没有总部<br>
+        店与店之间直接互通客流<br>
+        <span class="em">Istio Multi-Primary</span><br>
+        <span class="ok">跨店流量调度强 ✅</span>
+      </p>
+    </div>
+  </div>
+  <p class="footer-note">其他流派：kubectl 手动跑腿（1-3 家店凑合）· Rancher（Web 界面看店）· Argo CD ApplicationSet（已有 Argo 生态）</p>
+</div>
+
+<!-- SECTION 4: Karmada 三大法宝 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">03 · 中央厨房三张单</div>
+  <h2>Karmada：三张单据管所有分店 📋</h2>
+  <p class="sub">让管 100 个集群像管一个集群</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🚚</div>
+      <b style="font-size:19px;color:#ffd54a">PropagationPolicy<br>配货单</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">什么菜 → 送哪些店<br>各做多少份（按权重拆副本）<br><span class="em">北京 5 ：上海 3 ：广州 2</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🌶️</div>
+      <b style="font-size:19px;color:#ff6b6b">OverridePolicy<br>本地化菜单</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">同一道菜，各地微调<br>北京微辣、上海免辣<br><span class="em">换镜像 / 改配置，一键差异化</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📜</div>
+      <b style="font-size:19px;color:#5dd97c">ClusterPropagation<br>全集团规定</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">不分部门的集团级文件<br>基础设施类资源专用<br><span class="em">如监控、密钥同步</span></p>
+    </div>
+  </div>
+  <div class="cmd" style="margin-top:20px"># 配货单示意：6 份副本，按 2:1 分给北京和上海
+placement: 北京(weight 2) + 上海(weight 1)
+override: 北京→生产镜像 · 上海→灰度镜像
+join: kubectl karmada join cluster-beijing</div>
+</div>
+
+<!-- SECTION 5: 故障转移 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">04 · 分店倒了怎么办</div>
+  <h2>一家着火，客人自动转场 🔥</h2>
+  <p class="sub">故障转移：Karmada 的拿手好戏</p>
+  <svg viewBox="0 0 900 300">
+    <!-- beijing -->
+    <rect x="30" y="50" width="250" height="180" rx="16" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="155" y="95" text-anchor="middle" font-size="30">🔥</text>
+    <text x="155" y="130" text-anchor="middle" fill="#ff6b6b" font-size="19" font-weight="bold">北京店失联</text>
+    <text x="155" y="160" text-anchor="middle" fill="#e8ecf3" font-size="15">4 个副本没人服务</text>
+    <text x="155" y="195" text-anchor="middle" fill="#9fb0c9" font-size="13">打上 unschedulable 标签</text>
+    <!-- karmada -->
+    <rect x="330" y="50" width="240" height="180" rx="16" fill="#1a2334" stroke="#8b5cf6" stroke-width="3"/>
+    <text x="450" y="95" text-anchor="middle" font-size="30">🧠</text>
+    <text x="450" y="130" text-anchor="middle" fill="#8b5cf6" font-size="19" font-weight="bold">Karmada 总部</text>
+    <text x="450" y="160" text-anchor="middle" fill="#e8ecf3" font-size="15">检测到分店掉线</text>
+    <text x="450" y="195" text-anchor="middle" fill="#9fb0c9" font-size="13">自动重算配货计划</text>
+    <!-- shanghai -->
+    <rect x="620" y="50" width="250" height="180" rx="16" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="745" y="95" text-anchor="middle" font-size="30">✅</text>
+    <text x="745" y="130" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">上海店接手</text>
+    <text x="745" y="160" text-anchor="middle" fill="#e8ecf3" font-size="15">副本自动迁移过来</text>
+    <text x="745" y="195" text-anchor="middle" fill="#9fb0c9" font-size="13">北京恢复后按策略回迁</text>
+    <!-- arrows -->
+    <path d="M 280 140 L 325 140" stroke="#ffd54a" stroke-width="3"/>
+    <path d="M 325 140 l -12 -7 l 0 14 z" fill="#ffd54a"/>
+    <path d="M 570 140 L 615 140" stroke="#ffd54a" stroke-width="3"/>
+    <path d="M 615 140 l -12 -7 l 0 14 z" fill="#ffd54a"/>
+    <text x="450" y="270" text-anchor="middle" fill="#9fb0c9" font-size="16">全程无人工干预 —— 深夜告警？总部已经把客人安排好了 😴</text>
+  </svg>
+</div>
+
+<!-- SECTION 6: 选型 -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">05 · 开几家店用什么工具</div>
+  <h2>规模决定工具 🌳</h2>
+  <p class="sub">按分店数量对号入座</p>
+  <svg viewBox="0 0 900 300">
+    <rect x="40" y="30" width="180" height="230" rx="14" fill="#1a2e3a" stroke="#2f6fed" stroke-width="2"/>
+    <text x="130" y="80" text-anchor="middle" font-size="28">🛒</text>
+    <text x="130" y="115" text-anchor="middle" fill="#2f6fed" font-size="18" font-weight="bold">1-3 家</text>
+    <text x="130" y="145" text-anchor="middle" fill="#e8ecf3" font-size="14">夫妻店手动跑腿</text>
+    <text x="130" y="170" text-anchor="middle" fill="#9fb0c9" font-size="13">kubectl 切 context</text>
+    <text x="130" y="215" text-anchor="middle" fill="#2f6fed" font-size="14">够用就行</text>
+    <rect x="250" y="30" width="180" height="230" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+    <text x="340" y="80" text-anchor="middle" font-size="28">📦</text>
+    <text x="340" y="115" text-anchor="middle" fill="#5dd97c" font-size="18" font-weight="bold">3-10 家</text>
+    <text x="340" y="145" text-anchor="middle" fill="#e8ecf3" font-size="14">Git 仓库当总账本</text>
+    <text x="340" y="170" text-anchor="middle" fill="#9fb0c9" font-size="13">Fleet / ApplicationSet</text>
+    <text x="340" y="215" text-anchor="middle" fill="#5dd97c" font-size="14">轻量 GitOps</text>
+    <rect x="460" y="30" width="180" height="230" rx="14" fill="#3a2e1a" stroke="#ffd54a" stroke-width="2"/>
+    <text x="550" y="80" text-anchor="middle" font-size="28">🏬</text>
+    <text x="550" y="115" text-anchor="middle" fill="#ffd54a" font-size="18" font-weight="bold">10-50 家</text>
+    <text x="550" y="145" text-anchor="middle" fill="#e8ecf3" font-size="14">全国连锁上总部</text>
+    <text x="550" y="170" text-anchor="middle" fill="#9fb0c9" font-size="13">Karmada（推荐）</text>
+    <text x="550" y="215" text-anchor="middle" fill="#ffd54a" font-size="14" font-weight="bold">智能调度+故障转移 ✅</text>
+    <rect x="670" y="30" width="180" height="230" rx="14" fill="#2a1a3a" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="760" y="80" text-anchor="middle" font-size="28">🌐</text>
+    <text x="760" y="115" text-anchor="middle" fill="#8b5cf6" font-size="18" font-weight="bold">50+ 家</text>
+    <text x="760" y="145" text-anchor="middle" fill="#e8ecf3" font-size="14">国际大集团</text>
+    <text x="760" y="170" text-anchor="middle" fill="#9fb0c9" font-size="13">Karmada + 定制插件</text>
+    <text x="760" y="215" text-anchor="middle" fill="#8b5cf6" font-size="14">跨店通信选 Istio / Submariner</text>
+  </svg>
+  <p class="footer-note">一句话：<span class="em">Karmada 是「多集群 K8s」，Fleet 是「多集群 GitOps」</span>—— 要调度选前者，要简单选后者</p>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">06 · 总结</div>
+  <h2>一句话记住多集群管理 🎯</h2>
+  <p class="sub">三大核心问题，三张单据</p>
+  <div class="card" style="text-align:center">
+    <p style="font-size:24px; line-height:1.6">
+    <span style="color:#ffd54a;font-weight:700">应用分发</span> = 配货单 🚚<br>
+    <span style="color:#ff6b6b;font-weight:700">差异化配置</span> = 本地化菜单 🌶️<br>
+    <span style="color:#5dd97c;font-weight:700">跨集群通信</span> = 分店间调货 ☎️</p>
+    <p class="footer-note" style="margin-top:16px">黄金法则：集群版本一致 · 配置全走 Git · 每季度演练一次故障转移 🔁</p>
+  </div>
+  <div class="cmd">下集预告 · 系列完结篇：K8s 故障排查手册 —— Pod 挂了？像医生一样按流程排查 🩺</div>
+</div>
+
+</body>
+</html>

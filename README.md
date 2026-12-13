@@ -12,22 +12,32 @@ mkdocs serve
 
 ## 内容生成（仅本地）
 
-`docs/` 下的文章由 `build_docs.py` 从源文章目录生成。完整版文章直接拷贝，缺失完整版的篇章自动生成占位页。
+`docs/` 下的文章由 `convert_eli5.py` 从 `eli5/ep*-eli5.html` 生成：
+
+- 提取每个源文件 `<body>` 的图解内容，包进 `.eli5-page` 容器（样式见 `docs/stylesheets/eli5.css`）；
+- 压缩空行，保证整页是一个 raw HTML 块，Markdown 不会误解析；
+- 文末追加公众号二维码卡片，并重建各模块 `index.md`；
+- 运行结束会打印 `mkdocs.yml` nav 标题对照表（改标题后同步更新 nav）。
+
+另外会转换**模块九·区块链与虚拟币**（`eli5/eli5-blockchain-0*.html` 等 12 篇）：该系列每篇样式有独立差异，
+按 `.eli5-crypto.eli5-cNN` 命名空间逐篇隔离，样式生成到 `docs/stylesheets/eli5-crypto.css`。
 
 ```bash
-python build_docs.py          # 从 ../k8s_articles 读取并生成 docs/module-X
+python convert_eli5.py        # 从 eli5/ep*.html 生成 docs/module-X
 pytest tests/                 # 构建脚本单测
 node tests/test_filename.mjs  # 下载文件名推导单测
 mkdocs build --strict         # 严格构建校验
 ```
 
-> CI（`.github/workflows/ci.yml`）**不**运行 `build_docs.py`，只执行 `mkdocs build`。文章内容已提交在 `docs/` 中。
+> CI（`.github/workflows/ci.yml`）**不**运行 `convert_eli5.py`，只执行 `mkdocs build`。文章内容已提交在 `docs/` 中。
 
-## 补全/新增一篇完整版
+`build_docs.py` 是旧版 Markdown 管线（从同级 `../k8s_articles` 拉长文），保留作参考；**不要**在当前站点上运行，否则会覆盖 ELI5 图解版。
 
-1. 把完整版 Markdown 放到源文章目录（同级 `../k8s_articles/`）；
-2. 编辑 `build_docs.py` 的 `MANIFEST`，把对应条目的 `src` 填为该文件名；
-3. 运行 `python build_docs.py`，占位页即被替换为完整内容；
+## 新增/修改一篇 ELI5 文章
+
+1. 把自包含 HTML 文章放入 `eli5/`，命名 `epNN-eli5.html`（NN = 篇号 01~37）；
+2. 如样式有新增类，合并进 `docs/stylesheets/eli5.css`（记得加 `.eli5-page` 作用域）；
+3. 运行 `python convert_eli5.py`，按打印的对照表同步 `mkdocs.yml` 的 nav 标题；
 4. `mkdocs serve` 本地确认后提交。
 
 ## 首次发布到 GitHub Pages
@@ -43,7 +53,7 @@ mkdocs build --strict         # 严格构建校验
 
 4. 推送后 GitHub Actions 自动构建发布，访问 `https://yoyoow006.github.io/k8s-learning/`。
 
-## 代码块下载说明
+## 代码块下载说明（旧版功能，ELI5 文章未使用）
 
 每个代码块带「复制」与「下载」按钮。下载文件名按内容智能推导：
 

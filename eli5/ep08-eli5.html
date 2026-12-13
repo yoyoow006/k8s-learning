@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K8s 网络：一个小区的通话规则</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 8 篇</div>
+  <h1>K8s 网络：<br>一个小区的通话规则</h1>
+  <p class="sub">几百个 Pod 怎么互相找到对方？<br>把集群想象成一个超大小区</p>
+  <svg viewBox="0 0 900 320">
+    <!-- messy -->
+    <rect x="20" y="40" width="380" height="240" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="210" y="85" text-anchor="middle" fill="#ff6b6b" font-size="28" font-weight="bold">❌ 传统乱局</text>
+    <text x="210" y="125" text-anchor="middle" fill="#e8ecf3" font-size="19">Pod 一重启 IP 就换</text>
+    <text x="210" y="160" text-anchor="middle" fill="#e8ecf3" font-size="19">副本忽多忽少</text>
+    <text x="210" y="195" text-anchor="middle" fill="#e8ecf3" font-size="19">前端：后端你在哪？！</text>
+    <text x="210" y="240" text-anchor="middle" fill="#ff6b6b" font-size="22" font-weight="bold">找人都靠死记手机号</text>
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- flat community -->
+    <rect x="500" y="40" width="380" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="690" y="85" text-anchor="middle" fill="#5dd97c" font-size="28" font-weight="bold">✅ K8s 扁平小区</text>
+    <text x="690" y="125" text-anchor="middle" fill="#e8ecf3" font-size="19">所有 Pod 像住同一栋楼</text>
+    <text x="690" y="160" text-anchor="middle" fill="#e8ecf3" font-size="19">喊名字就能找到人</text>
+    <text x="690" y="195" text-anchor="middle" fill="#e8ecf3" font-size="19">前台电话永远不变</text>
+    <text x="690" y="240" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">扁平网络 + 服务目录</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 四条铁律 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">01 · 四条铁律</div>
+  <h2>小区公约：自由通话</h2>
+  <p class="sub">所有网络插件都必须遵守的底线</p>
+  <svg viewBox="0 0 900 360">
+    <!-- pods on one switch -->
+    <line x1="80" y1="250" x2="820" y2="250" stroke="#2f6fed" stroke-width="6"/>
+    <text x="450" y="290" text-anchor="middle" fill="#2f6fed" font-size="18" font-weight="bold">一根"大网线"：扁平网络（无 NAT）</text>
+    <g>
+      <rect x="100" y="120" width="130" height="110" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+      <text x="165" y="165" text-anchor="middle" font-size="26">📦</text>
+      <text x="165" y="205" text-anchor="middle" fill="#5dd97c" font-size="15">Pod A</text>
+      <line x1="165" y1="230" x2="165" y2="247" stroke="#5dd97c" stroke-width="3"/>
+      <rect x="380" y="120" width="130" height="110" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+      <text x="445" y="165" text-anchor="middle" font-size="26">📦</text>
+      <text x="445" y="205" text-anchor="middle" fill="#5dd97c" font-size="15">Pod B</text>
+      <line x1="445" y1="230" x2="445" y2="247" stroke="#5dd97c" stroke-width="3"/>
+      <rect x="660" y="120" width="130" height="110" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+      <text x="725" y="165" text-anchor="middle" font-size="26">📦</text>
+      <text x="725" y="205" text-anchor="middle" fill="#5dd97c" font-size="15">Pod C（别的楼）</text>
+      <line x1="725" y1="230" x2="725" y2="247" stroke="#5dd97c" stroke-width="3"/>
+    </g>
+    <text x="450" y="50" text-anchor="middle" fill="#e8ecf3" font-size="20" font-weight="bold">① 同楼直达 ② 跨楼直达 ③ IP 是真号 ④ 全程无转接</text>
+    <text x="450" y="335" text-anchor="middle" fill="#9fb0c9" font-size="15">Docker 默认要"转接"（NAT），K8s 直接弃用 → 换 CNI 插件</text>
+  </svg>
+</div>
+
+<!-- SECTION 3: Pod 怎么通信 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">02 · 楼内与跨楼</div>
+  <h2>同一栋楼走网桥，跨楼走路由</h2>
+  <p class="sub">每根"虚拟网线"（veth pair）一头插 Pod，一头插楼里网桥</p>
+  <svg viewBox="0 0 900 340">
+    <!-- node A -->
+    <rect x="30" y="40" width="390" height="270" rx="18" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="225" y="75" text-anchor="middle" fill="#2f6fed" font-size="20" font-weight="bold">Node A（1 号楼）</text>
+    <line x1="80" y1="230" x2="370" y2="230" stroke="#2f6fed" stroke-width="5"/>
+    <text x="225" y="260" text-anchor="middle" fill="#9fb0c9" font-size="15">网桥 cbr0（楼内总机）</text>
+    <g>
+      <rect x="70" y="110" width="110" height="70" rx="12" fill="#122b1e" stroke="#5dd97c"/>
+      <text x="125" y="152" text-anchor="middle" fill="#5dd97c" font-size="16">📦 .1.2</text>
+      <line x1="125" y1="180" x2="125" y2="228" stroke="#5dd97c" stroke-width="3"/>
+      <rect x="280" y="110" width="110" height="70" rx="12" fill="#122b1e" stroke="#5dd97c"/>
+      <text x="335" y="152" text-anchor="middle" fill="#5dd97c" font-size="16">📦 .1.3</text>
+      <line x1="335" y1="180" x2="335" y2="228" stroke="#5dd97c" stroke-width="3"/>
+    </g>
+    <text x="225" y="300" text-anchor="middle" fill="#9fb0c9" font-size="14">同楼：走网桥，零开销</text>
+    <!-- link -->
+    <path d="M 420 175 L 480 175" stroke="#ffd54a" stroke-width="4" stroke-dasharray="10 6"/>
+    <text x="450" y="160" text-anchor="middle" fill="#ffd54a" font-size="15">路由/隧道</text>
+    <!-- node B -->
+    <rect x="480" y="40" width="390" height="270" rx="18" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="675" y="75" text-anchor="middle" fill="#c4a6ff" font-size="20" font-weight="bold">Node B（2 号楼）</text>
+    <line x1="530" y1="230" x2="820" y2="230" stroke="#2f6fed" stroke-width="5"/>
+    <text x="675" y="260" text-anchor="middle" fill="#9fb0c9" font-size="15">网桥 cbr0</text>
+    <rect x="620" y="110" width="110" height="70" rx="12" fill="#122b1e" stroke="#5dd97c"/>
+    <text x="675" y="152" text-anchor="middle" fill="#5dd97c" font-size="16">📦 .2.5</text>
+    <line x1="675" y1="180" x2="675" y2="228" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="300" text-anchor="middle" fill="#9fb0c9" font-size="14">跨楼：Calico 路由直连 / Flannel 套隧道 / Cilium 内核加速</text>
+  </svg>
+  <div class="grid3" style="margin-top:10px">
+    <div class="pill"><b>Calico</b>路由直连 · 生产首选 🏆</div>
+    <div class="pill"><b>Flannel</b>套层隧道 · 学习够用 📚</div>
+    <div class="pill"><b>Cilium</b>eBPF 加速 · 性能怪兽 🚀</div>
+  </div>
+</div>
+
+<!-- SECTION 4: Service -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">03 · 前台总机</div>
+  <h2>Service：永远打得通的电话</h2>
+  <p class="sub">Pod 手机号天天换？那就别记号码，记前台电话</p>
+  <svg viewBox="0 0 900 380">
+    <!-- clients -->
+    <rect x="40" y="60" width="200" height="90" rx="16" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="140" y="100" text-anchor="middle" font-size="26">🧑‍💻</text>
+    <text x="140" y="135" text-anchor="middle" fill="#e8ecf3" font-size="16">前端要调后端</text>
+    <!-- service -->
+    <path d="M 240 105 L 320 105" stroke="#5f7392" stroke-width="3"/>
+    <polygon points="320,105 308,98 308,112" fill="#5f7392"/>
+    <rect x="325" y="55" width="250" height="100" rx="16" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="450" y="95" text-anchor="middle" font-size="28">☎️</text>
+    <text x="450" y="130" text-anchor="middle" fill="#5dd97c" font-size="17" font-weight="bold">Service 前台 10.96.0.100</text>
+    <text x="450" y="185" text-anchor="middle" fill="#9fb0c9" font-size="15">或直接喊名字：my-backend</text>
+    <!-- pods -->
+    <g>
+      <path d="M 575 90 L 640 70" stroke="#5dd97c" stroke-width="3"/>
+      <path d="M 575 105 L 640 145" stroke="#5dd97c" stroke-width="3"/>
+      <path d="M 575 120 C 600 140 610 210 640 220" stroke="#5dd97c" stroke-width="3"/>
+      <rect x="645" y="45" width="220" height="60" rx="12" fill="#1a2334"/>
+      <text x="755" y="82" text-anchor="middle" fill="#e8ecf3" font-size="16">📦 Pod-1  10.244.1.2</text>
+      <rect x="645" y="120" width="220" height="60" rx="12" fill="#1a2334"/>
+      <text x="755" y="157" text-anchor="middle" fill="#e8ecf3" font-size="16">📦 Pod-2  10.244.2.3</text>
+      <rect x="645" y="195" width="220" height="60" rx="12" fill="#1a2334"/>
+      <text x="755" y="232" text-anchor="middle" fill="#e8ecf3" font-size="16">📦 Pod-3  10.244.2.5</text>
+    </g>
+    <text x="450" y="250" text-anchor="middle" fill="#ffd54a" font-size="20" font-weight="bold">Pod 挂了换新号？前台自动更新通讯录 📒</text>
+    <text x="450" y="300" text-anchor="middle" fill="#9fb0c9" font-size="16">负载均衡 + 稳定 IP + 稳定名字，一个都没少</text>
+  </svg>
+  <div class="grid3">
+    <div class="pill"><b>ClusterIP</b>小区内线 🏠</div>
+    <div class="pill"><b>NodePort</b>每栋楼开门 🚪</div>
+    <div class="pill"><b>LoadBalancer</b>市政大道 🛣️</div>
+  </div>
+</div>
+
+<!-- SECTION 5: DNS + kube-proxy -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">04 · 号码簿与接线员</div>
+  <h2>喊名字 → 查号码 → 接通</h2>
+  <p class="sub">CoreDNS 负责查号，kube-proxy 负责接线</p>
+  <svg viewBox="0 0 900 300">
+    <rect x="40" y="100" width="170" height="80" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="125" y="135" text-anchor="middle" font-size="22">📣</text>
+    <text x="125" y="165" text-anchor="middle" fill="#2f6fed" font-size="16" font-weight="bold">喊 "my-backend"</text>
+    <polygon points="225,140 240,140 232,152" fill="#5f7392"/>
+    <rect x="245" y="100" width="190" height="80" rx="14" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="340" y="135" text-anchor="middle" font-size="22">📖</text>
+    <text x="340" y="165" text-anchor="middle" fill="#c4a6ff" font-size="15" font-weight="bold">CoreDNS 查号码</text>
+    <text x="340" y="210" text-anchor="middle" fill="#9fb0c9" font-size="13">名字 → ClusterIP</text>
+    <polygon points="450,140 465,140 457,152" fill="#5f7392"/>
+    <rect x="470" y="100" width="190" height="80" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="565" y="135" text-anchor="middle" font-size="22">🔌</text>
+    <text x="565" y="165" text-anchor="middle" fill="#ffd54a" font-size="15" font-weight="bold">kube-proxy 接线</text>
+    <text x="565" y="210" text-anchor="middle" fill="#9fb0c9" font-size="13">VIP → 真实 Pod IP</text>
+    <polygon points="675,140 690,140 682,152" fill="#5f7392"/>
+    <rect x="695" y="100" width="170" height="80" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+    <text x="780" y="135" text-anchor="middle" font-size="22">📦</text>
+    <text x="780" y="165" text-anchor="middle" fill="#5dd97c" font-size="16" font-weight="bold">Pod 接到电话 ✅</text>
+    <text x="450" y="245" text-anchor="middle" fill="#9fb0c9" font-size="15">推荐 IPVS 模式：哈希查表 O(1)，几千个 Service 也不卡</text>
+  </svg>
+  <p class="footer-note">同小区（namespace）内直接喊<span class="em">名字</span>就行；跨小区喊 <span class="em">服务名.小区名</span></p>
+</div>
+
+<!-- SECTION 6: Ingress 与门禁 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">05 · 大门与门禁</div>
+  <h2>Ingress 是大门，NetworkPolicy 是门禁</h2>
+  <p class="sub">一个管"外面怎么进来"，一个管"里面谁能找谁"</p>
+  <svg viewBox="0 0 900 340">
+    <!-- internet -->
+    <rect x="30" y="130" width="150" height="80" rx="14" fill="#1a2334" stroke="#5f7392" stroke-width="2"/>
+    <text x="105" y="165" text-anchor="middle" font-size="22">🌍</text>
+    <text x="105" y="195" text-anchor="middle" fill="#9fb0c9" font-size="15">外网访客</text>
+    <!-- ingress gate -->
+    <path d="M 180 170 L 240 170" stroke="#5f7392" stroke-width="3"/>
+    <polygon points="240,170 228,163 228,177" fill="#5f7392"/>
+    <rect x="245" y="110" width="210" height="120" rx="16" fill="#1a2334" stroke="#ffd54a" stroke-width="3"/>
+    <text x="350" y="150" text-anchor="middle" font-size="28">🏛️</text>
+    <text x="350" y="185" text-anchor="middle" fill="#ffd54a" font-size="17" font-weight="bold">Ingress 大门</text>
+    <text x="350" y="215" text-anchor="middle" fill="#9fb0c9" font-size="13">按域名/路径分诊</text>
+    <!-- routes -->
+    <path d="M 455 150 L 530 90" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 455 190 L 530 240" stroke="#2f6fed" stroke-width="3"/>
+    <rect x="535" y="60" width="330" height="60" rx="12" fill="#122b1e" stroke="#5dd97c"/>
+    <text x="700" y="97" text-anchor="middle" fill="#5dd97c" font-size="15">api.example.com → API 服务</text>
+    <rect x="535" y="215" width="330" height="60" rx="12" fill="#1a2334" stroke="#2f6fed"/>
+    <text x="700" y="252" text-anchor="middle" fill="#2f6fed" font-size="15">www.example.com → 官网服务</text>
+  </svg>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card" style="text-align:center">
+      <b style="font-size:18px;color:#ffd54a">默认：小区全通 🫂</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:8px">任何 Pod 都能找任何 Pod<br>方便，但生产环境太裸奔</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <b style="font-size:18px;color:#ff6b6b">NetworkPolicy 门禁 🛂</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:8px">"只有 frontend 能找 api"<br>"api 只许连 database"<br>需 CNI 支持（Calico/Cilium ✅）</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">06 · 一图记住</div>
+  <h2>一次通话的完整旅程</h2>
+  <p class="sub">从外网访客到 Pod，五站直达</p>
+  <svg viewBox="0 0 900 200">
+    <g>
+      <rect x="20" y="60" width="140" height="80" rx="14" fill="#1a2334"/>
+      <text x="90" y="95" text-anchor="middle" font-size="24">🌍</text>
+      <text x="90" y="125" text-anchor="middle" fill="#9fb0c9" font-size="14">访客</text>
+      <rect x="185" y="60" width="140" height="80" rx="14" fill="#1a2334" stroke="#ffd54a"/>
+      <text x="255" y="95" text-anchor="middle" font-size="24">🏛️</text>
+      <text x="255" y="125" text-anchor="middle" fill="#ffd54a" font-size="14">Ingress 大门</text>
+      <rect x="350" y="60" width="140" height="80" rx="14" fill="#1a2334" stroke="#8b5cf6"/>
+      <text x="420" y="95" text-anchor="middle" font-size="24">📖</text>
+      <text x="420" y="125" text-anchor="middle" fill="#c4a6ff" font-size="14">DNS 查号</text>
+      <rect x="515" y="60" width="140" height="80" rx="14" fill="#1a2334" stroke="#2f6fed"/>
+      <text x="585" y="95" text-anchor="middle" font-size="24">☎️</text>
+      <text x="585" y="125" text-anchor="middle" fill="#2f6fed" font-size="14">Service 前台</text>
+      <rect x="680" y="60" width="190" height="80" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+      <text x="775" y="95" text-anchor="middle" font-size="24">📦</text>
+      <text x="775" y="125" text-anchor="middle" fill="#5dd97c" font-size="14">kube-proxy → Pod ✅</text>
+    </g>
+    <g fill="#5f7392">
+      <polygon points="163,100 175,100 169,110"/>
+      <polygon points="328,100 340,100 334,110"/>
+      <polygon points="493,100 505,100 499,110"/>
+      <polygon points="658,100 670,100 664,110"/>
+    </g>
+  </svg>
+  <div class="card" style="text-align:center">
+    <p style="font-size:21px">一句话：扁平网络让人人可达，<br>Service 让人<span class="em">永远找得到</span>，NetworkPolicy 让人<span class="ok">不乱串门</span> 🔐</p>
+  </div>
+  <div class="cmd" style="margin-top:22px">下集预告：奶茶店店长 Deployment——更新应用怎么做到客人无感 🧋</div>
+</div>
+
+</body>
+</html>

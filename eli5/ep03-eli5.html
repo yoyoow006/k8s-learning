@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 分钟搭起你的第一个 K8s 集群</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 3 篇</div>
+  <h1>10 分钟搭起你的<br>第一个 K8s 集群</h1>
+  <p class="sub">不买服务器，不要域名。<br>一台电脑 + Docker，泡面刚好泡开 🍜</p>
+  <svg viewBox="0 0 900 300">
+    <rect x="40" y="40" width="360" height="220" rx="20" fill="#1a2334" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="220" y="90" text-anchor="middle" fill="#ff6b6b" font-size="26" font-weight="bold">❌ 传统想象</text>
+    <text x="220" y="135" text-anchor="middle" fill="#e8ecf3" font-size="18">买 3 台云服务器</text>
+    <text x="220" y="172" text-anchor="middle" fill="#e8ecf3" font-size="18">配网络、装系统、调证书</text>
+    <text x="220" y="215" text-anchor="middle" fill="#ff6b6b" font-size="20" font-weight="bold">劝退第一天 💸</text>
+    <text x="450" y="160" text-anchor="middle" fill="#5f7392" font-size="52">➜</text>
+    <rect x="500" y="40" width="360" height="220" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="680" y="90" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">✅ 实际操作</text>
+    <text x="680" y="135" text-anchor="middle" fill="#e8ecf3" font-size="18">装 kind → 一条命令</text>
+    <text x="680" y="172" text-anchor="middle" fill="#e8ecf3" font-size="18">30 秒出集群</text>
+    <text x="680" y="215" text-anchor="middle" fill="#5dd97c" font-size="20" font-weight="bold">本机就能跑 🎉</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 两件武器 -->
+<div class="section">
+  <div class="tag">01 · 准备</div>
+  <h2>只需要两件兵器</h2>
+  <p class="sub">检查一下背包，缺哪个装哪个</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:52px">🐳</div>
+      <b style="font-size:22px;color:#ffd54a">Docker</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">容器运行环境<br>一切工具的地基</p>
+      <div class="cmd" style="text-align:left;margin-top:14px">docker --version</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:52px">📺</div>
+      <b style="font-size:22px;color:#ffd54a">kubectl</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">K8s 的遥控器<br>所有操作都靠它</p>
+      <div class="cmd" style="text-align:left;margin-top:14px">kubectl version --client</div>
+    </div>
+  </div>
+  <p class="footer-note">集群是电视 📺，kubectl 是遥控器 🎮 —— 没遥控器，电视再好也只能干瞪眼</p>
+</div>
+
+<!-- SECTION 3: 三选一 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a;color:#1a2334">02 · 选工具</div>
+  <h2>三个候选，选谁？</h2>
+  <p class="sub">本地跑 K8s 的三大门派</p>
+  <svg viewBox="0 0 900 360">
+    <!-- minikube -->
+    <rect x="30" y="30" width="270" height="280" rx="18" fill="#1a2334" stroke="#5f7392" stroke-width="2"/>
+    <text x="165" y="75" text-anchor="middle" font-size="34">🖥️</text>
+    <text x="165" y="115" text-anchor="middle" fill="#e8ecf3" font-size="22" font-weight="bold">Minikube</text>
+    <g font-size="16" fill="#9fb0c9">
+      <text x="165" y="155" text-anchor="middle">靠虚拟机</text>
+      <text x="165" y="190" text-anchor="middle">启动 2-3 分钟</text>
+      <text x="165" y="225" text-anchor="middle">功能最全、最重</text>
+    </g>
+    <text x="165" y="275" text-anchor="middle" fill="#ffd54a" font-size="17">纯新手体验 🥉</text>
+    <!-- kind -->
+    <rect x="315" y="30" width="270" height="280" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="4"/>
+    <text x="450" y="75" text-anchor="middle" font-size="34">📦</text>
+    <text x="450" y="115" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">kind ⭐ 本文主角</text>
+    <g font-size="16" fill="#e8ecf3">
+      <text x="450" y="155" text-anchor="middle">节点 = Docker 容器</text>
+      <text x="450" y="190" text-anchor="middle">启动 ~30 秒</text>
+      <text x="450" y="225" text-anchor="middle">资源最省 · 天生多节点</text>
+    </g>
+    <text x="450" y="275" text-anchor="middle" fill="#5dd97c" font-size="17">日常开发首选 🥇</text>
+    <!-- k3s -->
+    <rect x="600" y="30" width="270" height="280" rx="18" fill="#1a2334" stroke="#5f7392" stroke-width="2"/>
+    <text x="735" y="75" text-anchor="middle" font-size="34">🪶</text>
+    <text x="735" y="115" text-anchor="middle" fill="#e8ecf3" font-size="22" font-weight="bold">k3s</text>
+    <g font-size="16" fill="#9fb0c9">
+      <text x="735" y="155" text-anchor="middle">单个二进制文件</text>
+      <text x="735" y="190" text-anchor="middle">启动 ~1 分钟</text>
+      <text x="735" y="225" text-anchor="middle">极简发行版</text>
+    </g>
+    <text x="735" y="275" text-anchor="middle" fill="#ffd54a" font-size="17">轻量生产 / IoT 🥈</text>
+  </svg>
+</div>
+
+<!-- SECTION 4: kind 一键流程 -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c;color:#122b1e">03 · 动手</div>
+  <h2>一条命令，30 秒出集群</h2>
+  <p class="sub">kind create cluster —— 它在背后做了 5 件事</p>
+  <div class="cmd">kind create cluster --name my-first-cluster</div>
+  <svg viewBox="0 0 900 420" style="margin-top:24px">
+    <g font-size="17">
+      <rect x="60" y="20"  width="780" height="60" rx="14" fill="#1a2334"/>
+      <text x="90" y="57" fill="#e8ecf3">1️⃣ 拉取 K8s 镜像</text>
+      <text x="810" y="57" text-anchor="end" fill="#9fb0c9" font-size="14">📦 下载节点系统</text>
+      <rect x="60" y="92"  width="780" height="60" rx="14" fill="#1a2334"/>
+      <text x="90" y="129" fill="#e8ecf3">2️⃣ 创建 Docker 容器当"节点"</text>
+      <text x="810" y="129" text-anchor="end" fill="#9fb0c9" font-size="14">🏢 盖楼</text>
+      <rect x="60" y="164" width="780" height="60" rx="14" fill="#1a2334"/>
+      <text x="90" y="201" fill="#e8ecf3">3️⃣ 启动 API Server / Scheduler / etcd</text>
+      <text x="810" y="201" text-anchor="end" fill="#9fb0c9" font-size="14">🛎️ 前台 HR 档案室开业</text>
+      <rect x="60" y="236" width="780" height="60" rx="14" fill="#1a2334"/>
+      <text x="90" y="273" fill="#e8ecf3">4️⃣ 装网络插件 + 存储类</text>
+      <text x="810" y="273" text-anchor="end" fill="#9fb0c9" font-size="14">🔌 通水电</text>
+      <rect x="60" y="308" width="780" height="60" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+      <text x="90" y="345" fill="#5dd97c">5️⃣ 自动配置 kubectl 连接</text>
+      <text x="810" y="345" text-anchor="end" fill="#5dd97c" font-size="14">🎮 遥控器自动配对 ✅</text>
+    </g>
+    <text x="450" y="405" text-anchor="middle" fill="#ffd54a" font-size="20" font-weight="bold">验证：kubectl get nodes → Ready 🎉</text>
+  </svg>
+  <p class="footer-note">类比：在你电脑上开了一间迷你办公室 —— 前台、HR、档案室一应俱全</p>
+</div>
+
+<!-- SECTION 5: kubectl 遥控器 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">04 · 遥控器</div>
+  <h2>kubectl 五个高频按键</h2>
+  <p class="sub">日常 90% 的操作，就这五个</p>
+  <div class="grid2" style="grid-template-columns:1fr 1fr; gap:18px">
+    <div class="card" style="margin-bottom:0">
+      <b style="color:#ffd54a;font-size:19px">🔍 get — 查名单</b>
+      <div class="cmd" style="margin-top:10px">kubectl get pods</div>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:8px">看考勤表：谁在上班</p>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <b style="color:#ffd54a;font-size:19px">🔎 describe — 查详情</b>
+      <div class="cmd" style="margin-top:10px">kubectl describe pod 名字</div>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:8px">排错第一站：看事件记录</p>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <b style="color:#ffd54a;font-size:19px">📜 logs — 听录音</b>
+      <div class="cmd" style="margin-top:10px">kubectl logs -f 名字</div>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:8px">应用说了什么、报了什么错</p>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <b style="color:#ffd54a;font-size:19px">⚙️ apply — 下指令</b>
+      <div class="cmd" style="margin-top:10px">kubectl apply -f app.yaml</div>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:8px">用得最多的一条：声明式创建/更新</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px;text-align:center">
+    <b style="color:#5dd97c;font-size:19px">🔁 rollout — 时光机</b>
+    <div class="cmd" style="margin-top:10px;text-align:left">kubectl set image deployment/nginx nginx=nginx:1.26   # 滚动更新<br>kubectl rollout undo deployment/nginx                # 一键回滚</div>
+  </div>
+</div>
+
+<!-- SECTION 6: 实战全流程 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">05 · 走一遍</div>
+  <h2>完整工作流：一条龙</h2>
+  <p class="sub">部署 → 扩容 → 更新 → 回滚，全在这条线上</p>
+  <svg viewBox="0 0 900 460">
+    <g font-size="17">
+      <rect x="100" y="20"  width="700" height="70" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+      <text x="130" y="48"  fill="#e8ecf3">🚀 创建 Deployment：要 3 个 nginx</text>
+      <text x="130" y="76"  fill="#9fb0c9" font-size="14">--replicas=3</text>
+      <text x="450" y="112" text-anchor="middle" fill="#5f7392" font-size="26">⬇</text>
+      <rect x="100" y="125" width="700" height="70" rx="14" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="130" y="153" fill="#e8ecf3">☎️ 暴露成 Service：外部能访问</text>
+      <text x="130" y="181" fill="#9fb0c9" font-size="14">kubectl expose --type=NodePort</text>
+      <text x="450" y="217" text-anchor="middle" fill="#5f7392" font-size="26">⬇</text>
+      <rect x="100" y="230" width="700" height="70" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+      <text x="130" y="258" fill="#e8ecf3">📈 扩容：3 → 5 个，5 秒完成</text>
+      <text x="130" y="286" fill="#9fb0c9" font-size="14">kubectl scale --replicas=5</text>
+      <text x="450" y="322" text-anchor="middle" fill="#5f7392" font-size="26">⬇</text>
+      <rect x="100" y="335" width="700" height="70" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+      <text x="130" y="363" fill="#e8ecf3">🔄 滚动更新 1.25 → 1.26：零停机</text>
+      <text x="130" y="391" fill="#9fb0c9" font-size="14">新版起一个 → 旧版删一个 → 循环</text>
+    </g>
+    <text x="450" y="440" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">翻车？rollout undo 一键回到上一版 ⏪</text>
+  </svg>
+  <p class="footer-note">类比餐厅换厨师：先来新厨师，上手后再送走老的 —— 客人毫无察觉 🍳</p>
+</div>
+
+<!-- SECTION 7: 排错口诀 + 总结 -->
+<div class="section">
+  <div class="tag">06 · 总结</div>
+  <h2>排错万能四步 + 记忆点</h2>
+  <p class="sub">出问题别慌，按顺序查</p>
+  <svg viewBox="0 0 900 120">
+    <g font-size="17">
+      <rect x="30"  y="20" width="190" height="80" rx="14" fill="#1a2334"/>
+      <text x="125" y="55" text-anchor="middle" fill="#2f6fed" font-weight="bold">1. get</text>
+      <text x="125" y="85" text-anchor="middle" fill="#9fb0c9" font-size="14">看考勤：谁没来</text>
+      <rect x="240" y="20" width="190" height="80" rx="14" fill="#1a2334"/>
+      <text x="335" y="55" text-anchor="middle" fill="#8b5cf6" font-weight="bold">2. describe</text>
+      <text x="335" y="85" text-anchor="middle" fill="#9fb0c9" font-size="14">看监控：在干什么</text>
+      <rect x="450" y="20" width="190" height="80" rx="14" fill="#1a2334"/>
+      <text x="545" y="55" text-anchor="middle" fill="#ffd54a" font-weight="bold">3. logs</text>
+      <text x="545" y="85" text-anchor="middle" fill="#9fb0c9" font-size="14">听录音：说了什么</text>
+      <rect x="660" y="20" width="210" height="80" rx="14" fill="#1a2334"/>
+      <text x="765" y="55" text-anchor="middle" fill="#5dd97c" font-weight="bold">4. events</text>
+      <text x="765" y="85" text-anchor="middle" fill="#9fb0c9" font-size="14">查公告：发生了什么</text>
+    </g>
+  </svg>
+  <div class="grid3" style="margin-top:26px">
+    <div class="pill" style="width:100%"><b>kind</b>本地开发首选，30 秒起集群</div>
+    <div class="pill" style="width:100%"><b>apply</b>最重要的一条命令</div>
+    <div class="pill" style="width:100%"><b>滚动更新</b>零停机 + 一键回滚</div>
+  </div>
+  <div class="cmd" style="margin-top:26px">下集预告：拆开引擎盖 —— API Server、Scheduler、etcd 到底是谁在干活 🔧</div>
+</div>
+
+</body>
+</html>

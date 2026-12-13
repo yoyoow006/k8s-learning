@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>下单转 5 秒谁背锅？发个快递单号</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 26 篇</div>
+  <h1>下单转 5 秒谁背锅？<br>发个快递单号</h1>
+  <p class="sub">链路追踪 = 给请求配物流查询 📦<br>每个请求从哪来、到过哪、卡在哪，全程可查</p>
+  <svg viewBox="0 0 900 320">
+    <!-- left -->
+    <rect x="30" y="40" width="390" height="240" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="225" y="85" text-anchor="middle" fill="#ff6b6b" font-size="26" font-weight="bold">🤷 没有单号的甩锅大会</text>
+    <text x="225" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">翻 8 个服务的日志对时间戳</text>
+    <text x="225" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">监控说延迟飙升，但不知道为啥</text>
+    <text x="225" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">每个负责人："我这边没问题啊"</text>
+    <text x="225" y="245" text-anchor="middle" fill="#ff6b6b" font-size="21" font-weight="bold">查一天，头都大了 😵</text>
+    <!-- arrow -->
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- right -->
+    <rect x="480" y="40" width="390" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="85" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">📦 有单号的快递查询</text>
+    <text x="675" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">输入 TraceID，全程一屏看完</text>
+    <text x="675" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">每站耗时一目了然</text>
+    <text x="675" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">🔴 卡在支付站：Stripe 超时重试</text>
+    <text x="675" y="245" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">10 分钟定位，结案 ✅</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 三个词 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">01 · 三个词搞懂</div>
+  <h2>Trace、Span、TraceID 📦</h2>
+  <p class="sub">跟快递物流一模一样</p>
+  <svg viewBox="0 0 900 260">
+    <rect x="30" y="60" width="140" height="100" rx="16" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="100" y="105" text-anchor="middle" font-size="26">👤</text>
+    <text x="100" y="138" text-anchor="middle" fill="#e8ecf3" font-size="16" font-weight="bold">用户下单</text>
+    <rect x="210" y="60" width="140" height="100" rx="16" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="280" y="105" text-anchor="middle" font-size="26">🚪</text>
+    <text x="280" y="138" text-anchor="middle" fill="#2f6fed" font-size="16" font-weight="bold">Gateway</text>
+    <rect x="390" y="60" width="140" height="100" rx="16" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="460" y="105" text-anchor="middle" font-size="26">📦</text>
+    <text x="460" y="138" text-anchor="middle" fill="#8b5cf6" font-size="16" font-weight="bold">Order</text>
+    <rect x="570" y="60" width="140" height="100" rx="16" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="640" y="105" text-anchor="middle" font-size="26">💳</text>
+    <text x="640" y="138" text-anchor="middle" fill="#ffd54a" font-size="16" font-weight="bold">Payment</text>
+    <rect x="750" y="60" width="120" height="100" rx="16" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="810" y="105" text-anchor="middle" font-size="26">🗄️</text>
+    <text x="810" y="138" text-anchor="middle" fill="#5dd97c" font-size="16" font-weight="bold">DB</text>
+    <path d="M 170 110 L 205 110" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 205 110 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 350 110 L 385 110" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 385 110 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 530 110 L 565 110" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 565 110 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 710 110 L 745 110" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 745 110 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <text x="450" y="215" text-anchor="middle" fill="#9fb0c9" font-size="17">整条链 = 一个 Trace（快递全程）· 每个盒子 = 一个 Span（中转站打卡）</text>
+  </svg>
+  <div class="grid3" style="margin-top:18px">
+    <div class="pill" style="width:100%"><b>Trace = 快递旅程</b>一次请求的完整路线</div>
+    <div class="pill" style="width:100%"><b>Span = 中转站</b>每到一站：几点到、几点走</div>
+    <div class="pill" style="width:100%"><b>TraceID = 单号</b>全链路共用，一查到底</div>
+  </div>
+</div>
+
+<!-- SECTION 3: 瀑布图 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">02 · 物流时间线</div>
+  <h2>瀑布图：格子越宽，站得越久 📊</h2>
+  <p class="sub">瓶颈 = 最宽那一格，一眼看到</p>
+  <div class="card">
+    <svg viewBox="0 0 1000 330">
+      <!-- gateway 520ms -->
+      <text x="20" y="60" fill="#e8ecf3" font-size="14">gateway</text>
+      <rect x="240" y="42" width="720" height="28" rx="6" fill="#2f6fed"/>
+      <text x="968" y="61" fill="#9fb0c9" font-size="13">520ms</text>
+      <!-- order 380 -->
+      <text x="20" y="102" fill="#e8ecf3" font-size="14">└ order-svc</text>
+      <rect x="270" y="84" width="526" height="28" rx="6" fill="#8b5cf6"/>
+      <text x="804" y="103" fill="#9fb0c9" font-size="13">380ms</text>
+      <!-- inventory 120 -->
+      <text x="20" y="144" fill="#e8ecf3" font-size="14">  └ inventory</text>
+      <rect x="300" y="126" width="166" height="28" rx="6" fill="#5dd97c"/>
+      <text x="474" y="145" fill="#9fb0c9" font-size="13">120ms</text>
+      <!-- postgres 95 red -->
+      <text x="20" y="186" fill="#ff6b6b" font-size="14" font-weight="bold">    └ DB 查询</text>
+      <rect x="320" y="168" width="132" height="28" rx="6" fill="#ff6b6b"/>
+      <text x="460" y="187" fill="#ff6b6b" font-size="13" font-weight="bold">95ms 🔴</text>
+      <!-- coupon 8 -->
+      <text x="20" y="228" fill="#9fb0c9" font-size="14">  └ coupon</text>
+      <rect x="300" y="210" width="12" height="28" rx="6" fill="#5dd97c"/>
+      <text x="320" y="229" fill="#9fb0c9" font-size="13">8ms</text>
+      <!-- payment 130 -->
+      <text x="20" y="270" fill="#e8ecf3" font-size="14">└ payment</text>
+      <rect x="270" y="252" width="180" height="28" rx="6" fill="#ffd54a"/>
+      <text x="458" y="271" fill="#9fb0c9" font-size="13">130ms</text>
+      <!-- redis 3 -->
+      <text x="20" y="312" fill="#9fb0c9" font-size="14">  └ redis</text>
+      <rect x="300" y="294" width="6" height="28" rx="3" fill="#5dd97c"/>
+      <text x="314" y="313" fill="#9fb0c9" font-size="13">3ms</text>
+    </svg>
+  </div>
+  <p class="footer-note">🔴 95ms 的 DB 查询占了 Inventory 79% 的时间 —— 不用翻日志，<span class="em">宽度就是答案</span></p>
+</div>
+
+<!-- SECTION 4: OTel -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">03 · 统一条码标准</div>
+  <h2>OpenTelemetry：一套 SDK 走天下 🌍</h2>
+  <p class="sub">以前换后端 = 撕掉所有条码重贴，现在改一行配置就行</p>
+  <svg viewBox="0 0 900 280">
+    <rect x="40" y="90" width="200" height="110" rx="16" fill="#1a2334" stroke="#e8ecf3" stroke-width="2"/>
+    <text x="140" y="135" text-anchor="middle" font-size="28">💻</text>
+    <text x="140" y="168" text-anchor="middle" fill="#e8ecf3" font-size="17" font-weight="bold">你的应用</text>
+    <rect x="300" y="80" width="240" height="130" rx="16" fill="#1a2334" stroke="#5dd97c" stroke-width="3"/>
+    <text x="420" y="122" text-anchor="middle" font-size="28">🏷️</text>
+    <text x="420" y="155" text-anchor="middle" fill="#5dd97c" font-size="18" font-weight="bold">OTel SDK</text>
+    <text x="420" y="182" text-anchor="middle" fill="#9fb0c9" font-size="14">统一条码标准 · CNCF</text>
+    <rect x="620" y="40" width="240" height="55" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="740" y="74" text-anchor="middle" fill="#ffd54a" font-size="17" font-weight="bold">Jaeger 🔍</text>
+    <rect x="620" y="112" width="240" height="55" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="740" y="146" text-anchor="middle" fill="#2f6fed" font-size="17" font-weight="bold">Zipkin</text>
+    <rect x="620" y="184" width="240" height="55" rx="14" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="740" y="218" text-anchor="middle" fill="#8b5cf6" font-size="17" font-weight="bold">Datadog / SkyWalking</text>
+    <path d="M 240 145 L 295 145" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 295 145 l -12 -7 l 0 14 z" fill="#5dd97c"/>
+    <path d="M 540 145 L 570 145" stroke="#5dd97c" stroke-width="3"/>
+    <path d="M 570 145 l -8 -22 l 8 5 l 8 -5 z" fill="#5dd97c"/>
+    <text x="420" y="262" text-anchor="middle" fill="#9fb0c9" font-size="17">后端随便换，代码零改动 —— 只改 exporter 地址一行配置 ✅</text>
+  </svg>
+  <p class="footer-note">2023 年起 Jaeger 官方也推荐 OTel SDK 了 —— <span class="em">别再用任何专有 SDK</span>，这是可观测性界的 HTTP</p>
+</div>
+
+<!-- SECTION 5: 接入实战 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">04 · 怎么接入</div>
+  <h2>箱子自动贴条码，下一站自动扫 🏷️</h2>
+  <p class="sub">上下文传播是自动的，你一根手指都不用动</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🪄</div>
+      <b style="font-size:19px;color:#5dd97c">Java 最爽：零代码</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">挂一个 javaagent<br>Pod 加两个环境变量<br><span class="ok">整条链路自动打点 ✅</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🐍</div>
+      <b style="font-size:19px;color:#ffd54a">Python / Go：几行搞定</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">instrumentation 自动包一层<br>HTTP 调用自动带上条码<br><span class="em">不用手动传 TraceID</span></p>
+    </div>
+  </div>
+  <div class="cmd" style="margin-top:22px">traceparent: 00-0af7651916cd...-b7ad6b7169...-01
+#            版本↑ 快递单号↑      本站编号↑   采样标志</div>
+  <p class="footer-note">这个 HTTP Header 就像<span class="em">箱子上的条形码</span>：每到一个中转站扫一下，记下"我到过这里"</p>
+</div>
+
+<!-- SECTION 6: 三支柱 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">05 · 三件套合体</div>
+  <h2>可观测性三支柱：各管一件事 🧩</h2>
+  <p class="sub">不是替代关系，是接力关系</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🌡️</div>
+      <b style="font-size:19px;color:#ff6b6b">Metrics 体温计</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">Prometheus<br>发烧了吗？<br><span class="em">发现问题</span></p>
+    </div>
+    <div class="card" style="text-align:center;border:2px solid #5dd97c">
+      <div style="font-size:44px">📦</div>
+      <b style="font-size:19px;color:#5dd97c">Tracing 快递追踪</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">Jaeger<br>卡在哪一站？<br><span class="ok">定位问题 ✅</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📹</div>
+      <b style="font-size:19px;color:#2f6fed">Logs 录像回放</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">Loki / EFK<br>那站发生了啥？<br><span class="em">看清细节</span></p>
+    </div>
+  </div>
+  <p class="footer-note">接力顺序：<span class="em">告警响 → 追踪定位卡哪站 → 日志看细节</span>。把 TraceID 写进日志 = 把单号印在录像上，两边一秒对上</p>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">06 · 总结</div>
+  <h2>一句话记住链路追踪 🎯</h2>
+  <p class="sub">每个请求都有单号，每站都有打卡记录</p>
+  <div class="card" style="text-align:center">
+    <p style="font-size:24px; line-height:1.6">
+    <span style="color:#2f6fed;font-weight:700">Trace</span> = 一次快递全程 📦<br>
+    <span style="color:#ffd54a;font-weight:700">Span</span> = 一个中转站打卡 🏢<br>
+    <span style="color:#5dd97c;font-weight:700">OTel</span> = 统一条码标准 🏷️</p>
+    <p class="footer-note" style="margin-top:16px">生产采样：正常请求抽 1-5%，但<span class="bad">错误和慢请求 100% 保留</span> —— 查单号就是为了看坏件</p>
+  </div>
+  <div class="cmd">下集预告：Helm —— K8s 的应用商店，装软件像下 App 🛒</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>区块链 ELI5 #6：智能合约</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#0f1220; color:#fff; }
+  .hero { text-align:center; padding:60px 20px 30px; background:linear-gradient(160deg,#1a1f3d,#0f1220); }
+  .hero .ep { display:inline-block; background:#8c8cff; color:#111; font-weight:800; padding:6px 18px; border-radius:999px; font-size:16px; letter-spacing:2px; }
+  .hero h1 { font-size:clamp(34px,7vw,64px); margin:20px 0 12px; }
+  .hero p { font-size:clamp(18px,3vw,26px); color:#9fb0ff; font-weight:600; }
+  main { max-width:1000px; margin:0 auto; padding:30px 16px 60px; }
+  section { margin:48px 0; }
+  .tag { font-size:clamp(22px,4vw,32px); font-weight:800; margin-bottom:24px; text-align:center; }
+  .tag span { color:#ffd60a; }
+  .card { background:#1b2040; border-radius:24px; padding:32px 12px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+  svg { width:100%; height:auto; display:block; }
+  .vending { text-align:center; font-size:clamp(60px,12vw,110px); }
+  .compare { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .compare .box { flex:1 1 280px; max-width:420px; border-radius:20px; padding:24px; text-align:center; }
+  .compare .law { background:#2a2214; border:3px solid #ffd60a; }
+  .compare .code { background:#1e1e3d; border:3px solid #8c8cff; }
+  .compare h3 { font-size:23px; margin-bottom:12px; }
+  .compare .law h3 { color:#ffd60a; } .compare .code h3 { color:#8c8cff; }
+  .compare li { list-style:none; font-size:17px; margin:9px 0; color:#e8e8f5; }
+  .next { text-align:center; margin-top:40px; font-size:20px; color:#9fb0ff; }
+  .next b { color:#ffd60a; }
+  .footer { text-align:center; color:#6b7396; padding:30px 0 50px; font-size:15px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="ep">EPISODE 6 / 8</span>
+  <h1>智能合约</h1>
+  <p>写好的代码放在链上——<b style="color:#ffd60a">条件一到，自动执行，谁也拦不住</b></p>
+</div>
+
+<main>
+
+<!-- 自动售货机 -->
+<section>
+  <div class="tag">🥤 它就是一台<span>自动售货机</span></div>
+  <div class="card">
+    <div class="vending">🥤💰</div>
+    <p style="text-align:center;font-size:clamp(18px,3vw,24px);line-height:2;color:#e8e8f5">
+      投币 5 元 → 机器自动掉出可乐 🥤<br>
+      不需要店员、不看你脸色、<b style="color:#ffd60a">不讲人情</b><br>
+      智能合约 = 把这种机器搬到区块链上，卖一切东西
+    </p>
+  </div>
+</section>
+
+<!-- 工作流程 -->
+<section>
+  <div class="tag">⚙️ 运行只有<span>三步</span></div>
+  <div class="card">
+    <svg viewBox="0 0 960 300">
+      <defs><marker id="ar6" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffd60a"/></marker></defs>
+      <g font-family="sans-serif" text-anchor="middle">
+        <rect x="30" y="60" width="270" height="160" rx="20" fill="#1e1e3d" stroke="#8c8cff" stroke-width="3"/>
+        <text x="165" y="115" font-size="46">📝</text>
+        <text x="165" y="160" font-size="20" fill="#fff" font-weight="bold">① 写死规则</text>
+        <text x="165" y="192" font-size="16" fill="#8fd0ff">"收到 X，就付 Y" 公开可见</text>
+        <line x1="300" y1="140" x2="350" y2="140" stroke="#ffd60a" stroke-width="4" marker-end="url(#ar6)"/>
+        <rect x="355" y="60" width="250" height="160" rx="20" fill="#20304d" stroke="#4a5aa8" stroke-width="3"/>
+        <text x="480" y="115" font-size="46">🎯</text>
+        <text x="480" y="160" font-size="20" fill="#fff" font-weight="bold">② 条件触发</text>
+        <text x="480" y="192" font-size="16" fill="#8fd0ff">有人投币/到期/达标…</text>
+        <line x1="605" y1="140" x2="655" y2="140" stroke="#ffd60a" stroke-width="4" marker-end="url(#ar6)"/>
+        <rect x="660" y="60" width="270" height="160" rx="20" fill="#1c3524" stroke="#3ddc97" stroke-width="3"/>
+        <text x="795" y="115" font-size="46">⚡</text>
+        <text x="795" y="160" font-size="20" fill="#fff" font-weight="bold">③ 自动执行</text>
+        <text x="795" y="192" font-size="16" fill="#8fa">全网见证，无法反悔</text>
+        <text x="480" y="270" font-size="20" fill="#9fb0ff" font-weight="bold">规则上链 → 条件满足 → 结果执行，全程零人工</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- 对比传统合同 -->
+<section>
+  <div class="tag">📜 对比<span>传统合同</span></div>
+  <div class="compare">
+    <div class="box law">
+      <h3>⚖️ 传统合同</h3>
+      <ul>
+        <li>🧑‍⚖️ 靠法院强制执行</li>
+        <li>💸 打官司贵、拖几年</li>
+        <li>🕳️ 条款可能藏猫腻</li>
+        <li>✏️ 有权势的一方可能赖账</li>
+      </ul>
+    </div>
+    <div class="box code">
+      <h3>🥤 智能合约</h3>
+      <ul>
+        <li>🤖 代码自动执行</li>
+        <li>⚡ 秒级完成，几毛钱</li>
+        <li>🔍 代码公开，人人可审</li>
+        <li>🔒 谁也改不了、赖不掉</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 应用 -->
+<section>
+  <div class="tag">🌍 都能拿它<span>干什么</span>？</div>
+  <div class="card" style="text-align:center">
+    <p style="font-size:clamp(18px,3vw,24px);line-height:2.3">
+      🏦 借贷：抵押即放款，到点自动清算<br>
+      🎨 NFT：付款瞬间自动过户版权<br>
+      🗳️ 投票：计票公开，结果不可篡改<br>
+      🛡️ 保险：航班延误数据一到，秒赔 💸
+    </p>
+  </div>
+</section>
+
+<!-- 总结 -->
+<section>
+  <div class="tag">🧠 <span>三句话</span>记住本期</div>
+  <div class="card" style="text-align:center">
+    <p style="font-size:22px;line-height:2.4">
+      ① 智能合约 = 链上的<b style="color:#ffd60a">自动售货机</b><br>
+      ② 规则公开写死，<b>触发即执行，无人能拦</b><br>
+      ③ 缺点也是它：代码有 bug 也照样执行 → <b style="color:#ff5c7a">审计很重要</b>
+    </p>
+  </div>
+  <p class="next">▶ 下一期：<b>DeFi 与 NFT——没有银行的银行、能交易的收藏品 🎨</b></p>
+</section>
+
+</main>
+<div class="footer">区块链 ELI5 图解系列 · EP6 · 零基础友好 🤖</div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+/* ==========================================================================
+   ELI5 图解文章样式（docs/module-* 下的文章页通用）
+
+   来源：eli5/ep*-eli5.html 各文件 <style> 的并集（三个变体无规则冲突）。
+   所有选择器统一限定在 .eli5-page 作用域内，避免污染 Material 主题：
+   - 原文件中的 body 规则 → .eli5-page
+   - 原文件中的裸标签/类选择器 → 加 .eli5-page 前缀
+   显式块级元素 reset 与 .md-typeset 同等特异性，配合加载顺序可稳定生效。
+   移动端断点为集成到本站点时新增。
+   ========================================================================== */
+
+.eli5-page {
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #0e1421;
+  color: #e8ecf3;
+  font-size: 16px;
+  line-height: 1.65;
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 1.5em 0;
+}
+
+/* 通用 reset（Material 未接管的元素走这条） */
+.eli5-page * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Material .md-typeset 会接管的块级元素：显式清零，特异性对齐后加载覆盖 */
+.eli5-page p,
+.eli5-page h1,
+.eli5-page h2,
+.eli5-page h3,
+.eli5-page h4,
+.eli5-page ul,
+.eli5-page ol,
+.eli5-page li,
+.eli5-page blockquote {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.eli5-page .section {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 56px 40px;
+  border-bottom: 14px solid #0e1421;
+}
+
+.eli5-page .tag {
+  display: inline-block;
+  background: #2f6fed;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+  letter-spacing: 1px;
+}
+
+.eli5-page h1 {
+  font-size: 44px;
+  line-height: 1.25;
+  margin-bottom: 14px;
+}
+
+.eli5-page h2 {
+  font-size: 32px;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.eli5-page .sub {
+  font-size: 18px;
+  color: #9fb0c9;
+  margin-bottom: 36px;
+}
+
+.eli5-page .em { color: #ffd54a; font-weight: 700; }
+.eli5-page .ok { color: #5dd97c; font-weight: 700; }
+.eli5-page .bad { color: #ff6b6b; font-weight: 700; }
+
+.eli5-page .card {
+  background: #1a2334;
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 22px;
+}
+
+.eli5-page .grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.eli5-page .grid3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 18px;
+}
+
+.eli5-page svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.eli5-page .footer-note {
+  font-size: 15px;
+  color: #8496b3;
+  margin-top: 14px;
+}
+
+.eli5-page .cmd {
+  font-family: "SF Mono", Consolas, monospace;
+  background: #0a0f1a;
+  border: 1px solid #2a3a55;
+  border-radius: 10px;
+  padding: 10px 16px;
+  color: #7ee787;
+  white-space: pre-wrap;
+}
+
+.eli5-page .big-num {
+  font-size: 56px;
+  font-weight: 800;
+  color: #2f6fed;
+}
+
+.eli5-page .pill {
+  display: inline-block;
+  background: #233248;
+  border-radius: 12px;
+  padding: 14px 18px;
+  text-align: center;
+}
+
+.eli5-page .pill b {
+  display: block;
+  font-size: 20px;
+  color: #ffd54a;
+  margin-bottom: 4px;
+}
+
+.eli5-page .arrow {
+  font-size: 40px;
+  color: #5f7392;
+  text-align: center;
+}
+
+/* ---------- 移动端适配（新增） ---------- */
+@media (max-width: 600px) {
+  .eli5-page {
+    border-radius: 10px;
+  }
+  .eli5-page h1 {
+    font-size: 30px;
+  }
+  .eli5-page h2 {
+    font-size: 24px;
+  }
+  .eli5-page .sub {
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+  .eli5-page .section {
+    padding: 32px 18px;
+  }
+  .eli5-page .card {
+    padding: 20px;
+    border-radius: 14px;
+  }
+  .eli5-page .grid2,
+  .eli5-page .grid3 {
+    grid-template-columns: 1fr;
+  }
+  .eli5-page .big-num {
+    font-size: 40px;
+  }
+}

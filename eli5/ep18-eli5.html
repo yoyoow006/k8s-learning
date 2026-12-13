@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>删掉 Pod 数据还在？K8s 存储实战</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 18 篇</div>
+  <h1>删掉 Pod 数据还在？<br>数据库上 K8s 实战</h1>
+  <p class="sub">把 MySQL 和 Redis 搬进 K8s，<br>Pod 怎么来去，数据稳如泰山</p>
+  <svg viewBox="0 0 900 320">
+    <text x="180" y="60" text-anchor="middle" fill="#e8ecf3" font-size="22" font-weight="bold">作死演示</text>
+    <!-- pod 1 -->
+    <rect x="80" y="90" width="200" height="80" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="180" y="125" text-anchor="middle" font-size="16" fill="#e8ecf3">📦 Pod mysql-0</text>
+    <text x="180" y="152" text-anchor="middle" font-size="15" fill="#9fb0c9">存了 100 条数据</text>
+    <!-- delete arrow -->
+    <text x="290" y="140" text-anchor="middle" fill="#ff6b6b" font-size="30">💀</text>
+    <text x="330" y="115" text-anchor="middle" fill="#9fb0c9" font-size="15">kubectl delete</text>
+    <path d="M 290 135 L 430 135" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="8 6"/>
+    <path d="M 430 135 l -12 -7 l 0 14 z" fill="#ff6b6b"/>
+    <!-- pod 2 new -->
+    <rect x="440" y="90" width="200" height="80" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="540" y="125" text-anchor="middle" font-size="16" fill="#e8ecf3">📦 Pod mysql-0 新的</text>
+    <text x="540" y="152" text-anchor="middle" font-size="15" fill="#9fb0c9">自动重建</text>
+    <!-- storage -->
+    <rect x="700" y="70" width="180" height="130" rx="16" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="790" y="120" text-anchor="middle" font-size="34">🏦</text>
+    <text x="790" y="155" text-anchor="middle" fill="#5dd97c" font-size="17" font-weight="bold">PVC 保险箱</text>
+    <text x="790" y="182" text-anchor="middle" fill="#9fb0c9" font-size="14">数据在这里</text>
+    <path d="M 640 130 L 700 130" stroke="#5dd97c" stroke-width="3"/>
+    <text x="450" y="230" text-anchor="middle" fill="#e8ecf3" font-size="19">新 Pod 接上同一个保险箱 →</text>
+    <text x="450" y="268" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">100 条数据一条不少 ✅</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 两种数据库 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">01 · 两道菜</div>
+  <h2>金库 vs 保险柜 🔐</h2>
+  <p class="sub">MySQL 和 Redis，两种最典型的"有状态"应用</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <svg viewBox="0 0 380 200">
+        <rect x="110" y="30" width="160" height="120" rx="14" fill="#233248" stroke="#2f6fed" stroke-width="3"/>
+        <circle cx="190" cy="90" r="34" fill="#0e1421" stroke="#2f6fed" stroke-width="4"/>
+        <text x="190" y="98" text-anchor="middle" font-size="24">🔐</text>
+        <text x="190" y="180" text-anchor="middle" fill="#2f6fed" font-size="20" font-weight="bold">MySQL = 银行金库</text>
+        <text x="190" y="38" text-anchor="middle" fill="#9fb0c9" font-size="15">强一致 · 数据绝对不能丢</text>
+      </svg>
+    </div>
+    <div class="card" style="text-align:center">
+      <svg viewBox="0 0 380 200">
+        <rect x="110" y="30" width="160" height="120" rx="14" fill="#1e3d2c" stroke="#5dd97c" stroke-width="3"/>
+        <circle cx="190" cy="90" r="34" fill="#0e1421" stroke="#5dd97c" stroke-width="4"/>
+        <text x="190" y="98" text-anchor="middle" font-size="24">⚡</text>
+        <text x="190" y="180" text-anchor="middle" fill="#5dd97c" font-size="20" font-weight="bold">Redis = 保险柜</text>
+        <text x="190" y="38" text-anchor="middle" fill="#9fb0c9" font-size="15">高性能 · 快到飞起</text>
+      </svg>
+    </div>
+  </div>
+  <p class="footer-note">共同点：都有数据住在磁盘上 —— 这就是"有状态"，和网页那种"死了就死了"的无状态应用完全不同</p>
+</div>
+
+<!-- SECTION 3: StatefulSet -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">02 · 分房规则</div>
+  <h2>数据库不能用大通铺</h2>
+  <p class="sub">Deployment = 大通铺共享储物柜；StatefulSet = 单人房独立保险箱</p>
+  <svg viewBox="0 0 900 340">
+    <!-- Deployment -->
+    <rect x="30" y="30" width="400" height="260" rx="18" fill="#1a2334" stroke="#5f7392" stroke-width="2"/>
+    <text x="230" y="70" text-anchor="middle" fill="#e8ecf3" font-size="21" font-weight="bold">Deployment 大通铺 🛏️</text>
+    <g>
+      <rect x="70" y="100" width="90" height="90" rx="10" fill="#233248"/>
+      <rect x="180" y="100" width="90" height="90" rx="10" fill="#233248"/>
+      <rect x="290" y="100" width="90" height="90" rx="10" fill="#233248"/>
+      <text x="115" y="140" text-anchor="middle" font-size="22">📦</text>
+      <text x="225" y="140" text-anchor="middle" font-size="22">📦</text>
+      <text x="335" y="140" text-anchor="middle" font-size="22">📦</text>
+      <text x="115" y="172" text-anchor="middle" font-size="13" fill="#9fb0c9">web-x7k2</text>
+      <text x="225" y="172" text-anchor="middle" font-size="13" fill="#9fb0c9">web-p9m3</text>
+      <text x="335" y="172" text-anchor="middle" font-size="13" fill="#9fb0c9">web-q1a8</text>
+    </g>
+    <text x="230" y="230" text-anchor="middle" fill="#9fb0c9" font-size="15">名字随机 · 共享一个储物柜</text>
+    <text x="230" y="262" text-anchor="middle" fill="#9fb0c9" font-size="15">适合：网页、API 服务</text>
+    <!-- StatefulSet -->
+    <rect x="470" y="30" width="400" height="260" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="670" y="70" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">StatefulSet 单人房 🏠</text>
+    <g>
+      <rect x="510" y="100" width="90" height="90" rx="10" fill="#1e3d2c" stroke="#5dd97c"/>
+      <rect x="620" y="100" width="90" height="90" rx="10" fill="#1e3d2c" stroke="#5dd97c"/>
+      <rect x="730" y="100" width="90" height="90" rx="10" fill="#1e3d2c" stroke="#5dd97c"/>
+      <text x="555" y="138" text-anchor="middle" font-size="22">📦</text>
+      <text x="665" y="138" text-anchor="middle" font-size="22">📦</text>
+      <text x="775" y="138" text-anchor="middle" font-size="22">📦</text>
+      <text x="555" y="170" text-anchor="middle" font-size="13" fill="#5dd97c">mysql-0</text>
+      <text x="665" y="170" text-anchor="middle" font-size="13" fill="#5dd97c">mysql-1</text>
+      <text x="775" y="170" text-anchor="middle" font-size="13" fill="#5dd97c">mysql-2</text>
+      <text x="555" y="186" text-anchor="middle" font-size="15">🗄️</text>
+      <text x="665" y="186" text-anchor="middle" font-size="15">🗄️</text>
+      <text x="775" y="186" text-anchor="middle" font-size="15">🗄️</text>
+    </g>
+    <text x="670" y="230" text-anchor="middle" fill="#9fb0c9" font-size="15">编号固定 · 每人一个保险箱</text>
+    <text x="670" y="262" text-anchor="middle" fill="#5dd97c" font-size="15">适合：MySQL、Redis 等数据库</text>
+  </svg>
+  <p class="footer-note">🔑 StatefulSet 灵魂：<span class="em">volumeClaimTemplates</span> —— 自动给每个 Pod 配独立保险箱</p>
+</div>
+
+<!-- SECTION 4: MySQL 部署四件套 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">03 · MySQL 装修清单</div>
+  <h2>四样东西，一个都不能少 🧰</h2>
+  <p class="sub">像装修房子：密码锁、说明书、门牌、保险箱</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🔑</div>
+      <b style="font-size:19px;color:#ffd54a">Secret 密码锁</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">数据库密码不写在代码里<br><span class="ok">单独存放，加密托管</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📋</div>
+      <b style="font-size:19px;color:#ffd54a">ConfigMap 说明书</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">字符集、连接数等配置<br><span class="ok">改配置不用改镜像</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🪪</div>
+      <b style="font-size:19px;color:#ffd54a">Headless Service 门牌</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">clusterIP: None<br><span class="ok">每个 Pod 都有自己的 DNS 门牌</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🗄️</div>
+      <b style="font-size:19px;color:#ffd54a">StatefulSet 房东</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">管理 Pod + 自动配 PVC<br><span class="ok">挂 10Gi 磁盘装数据</span></p>
+    </div>
+  </div>
+  <div class="cmd">volumeClaimTemplates:        # 每个 Pod 自动领一个保险箱
+  - metadata: {name: mysql-data}
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources: {requests: {storage: 10Gi}}</div>
+</div>
+
+<!-- SECTION 5: Redis 持久化 -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">04 · Redis 的记性</div>
+  <h2>断电不失忆的三个办法 📸</h2>
+  <p class="sub">Redis 默认住在内存里，一重启就失忆</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📸</div>
+      <b style="font-size:19px;color:#ffd54a">RDB 定时拍照</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">每隔一段时间<br>把内存全量拍下来存盘<br><span class="em">快，但可能漏掉最后几分钟</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🎥</div>
+      <b style="font-size:19px;color:#ffd54a">AOF 监控录像</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">每条写命令都录下来<br>最多丢 1 秒<br><span class="em">安全，但恢复慢</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🏆</div>
+      <b style="font-size:19px;color:#ffd54a">混合模式</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:6px">摘要 + 流水账<br>恢复快还不丢数据<br><span class="ok">生产环境推荐 ✅</span></p>
+    </div>
+  </div>
+  <div class="cmd">appendonly yes              # 开录像
+appendfsync everysec        # 每秒录一段
+aof-use-rdb-preamble yes    # 摘要+流水账混合</div>
+  <p class="footer-note">⚠️ maxmemory 别超过内存限额的 50-70%—— 冰箱塞太满会被系统"OOMKilled"扔出去</p>
+</div>
+
+<!-- SECTION 6: 删 Pod 验证 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">05 · 核心时刻</div>
+  <h2>亲手删掉 Pod，看看数据慌不慌 💥</h2>
+  <p class="sub">验证三步走：写数据 → 删 Pod → 数据还在</p>
+  <svg viewBox="0 0 900 340">
+    <!-- step timeline -->
+    <line x1="70" y1="80" x2="830" y2="80" stroke="#5f7392" stroke-width="4"/>
+    <circle cx="150" cy="80" r="18" fill="#5dd97c"/>
+    <circle cx="450" cy="80" r="18" fill="#ff6b6b"/>
+    <circle cx="750" cy="80" r="18" fill="#2f6fed"/>
+    <text x="150" y="35" text-anchor="middle" fill="#5dd97c" font-size="17" font-weight="bold">① 写入数据</text>
+    <text x="450" y="35" text-anchor="middle" fill="#ff6b6b" font-size="17" font-weight="bold">② 狠心删掉</text>
+    <text x="750" y="35" text-anchor="middle" fill="#2f6fed" font-size="17" font-weight="bold">③ 查一下</text>
+    <text x="150" y="125" text-anchor="middle" fill="#9fb0c9" font-size="15">INSERT 一条</text>
+    <text x="450" y="125" text-anchor="middle" fill="#9fb0c9" font-size="15">delete pod mysql-0</text>
+    <text x="750" y="125" text-anchor="middle" fill="#9fb0c9" font-size="15">SELECT 出来</text>
+    <!-- flow -->
+    <rect x="90" y="170" width="180" height="110" rx="14" fill="#1a2334" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="180" y="212" text-anchor="middle" font-size="26">💀</text>
+    <text x="180" y="245" text-anchor="middle" fill="#e8ecf3" font-size="15">Pod 被删除</text>
+    <text x="290" y="230" text-anchor="middle" fill="#5f7392" font-size="32">➜</text>
+    <rect x="310" y="170" width="180" height="110" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="400" y="212" text-anchor="middle" font-size="26">🔄</text>
+    <text x="400" y="245" text-anchor="middle" fill="#e8ecf3" font-size="15">StatefulSet 秒级重建</text>
+    <text x="510" y="230" text-anchor="middle" fill="#5f7392" font-size="32">➜</text>
+    <rect x="530" y="170" width="180" height="110" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+    <text x="620" y="212" text-anchor="middle" font-size="26">🔗</text>
+    <text x="620" y="245" text-anchor="middle" fill="#e8ecf3" font-size="15">挂回同一个 PVC</text>
+    <text x="730" y="230" text-anchor="middle" fill="#5f7392" font-size="32">➜</text>
+    <rect x="750" y="170" width="130" height="110" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="815" y="212" text-anchor="middle" font-size="26">✅</text>
+    <text x="815" y="245" text-anchor="middle" fill="#5dd97c" font-size="15" font-weight="bold">数据还在</text>
+  </svg>
+  <p class="footer-note">本质：Pod 是<span class="em">外卖小哥</span>，换了一拨又一拨；PVC 是<span class="ok">你家保险箱</span>，始终在那里</p>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">06 · 总结</div>
+  <h2>期末考试通过 🎓</h2>
+  <p class="sub">存储体系四篇收官，一句话记住每篇</p>
+  <div class="grid3">
+    <div class="pill"><b>Volume</b>碗碟 basics</div>
+    <div class="pill"><b>PV / PVC</b>存储与使用分离</div>
+    <div class="pill"><b>StorageClass</b>自动供货</div>
+  </div>
+  <div class="card" style="margin-top:24px; text-align:center">
+    <p style="font-size:23px; line-height:1.6">
+    数据库上 K8s = <span class="ok">StatefulSet</span> + <span class="ok">独立 PVC</span><br>
+    验证口诀：<span class="em">写数据 → 删 Pod → 数据还在</span> 🎯</p>
+    <p class="footer-note" style="margin-top:14px">生产环境别硬刚：没有专职 DBA，直接用云托管数据库（RDS）更香</p>
+  </div>
+  <div class="cmd">下集预告：RBAC —— K8s 的门禁系统，谁能在集群里干什么？🚪</div>
+</div>
+
+</body>
+</html>

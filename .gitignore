@@ -1,3 +1,13 @@
 __pycache__/
 site/
 .pytest_cache/
+
+# eli5/ 中只跟踪 ep*-eli5.html 文章源文件（约 700KB），
+# 忽略同目录的封面/配图 PNG 等大文件（约 88MB，未在页面中引用）
+eli5/*
+!eli5/ep*-eli5.html
+!eli5/eli5-blockchain-*.html
+!eli5/eli5-bitcoin.html
+!eli5/eli5-mining.html
+!eli5/eli5-binance-hack.html
+!eli5/eli5-crypto-vs-ecny.html

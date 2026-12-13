@@ -1,6 +1,6 @@
 # 模块·存储体系
 
-- [第 15 篇 · Volume 基础：emptyDir/hostPath/nfs](15-Volume基础.md)
-- [第 16 篇 · PV & PVC：存储抽象详解](16-PV-PVC详解.md)
-- [第 17 篇 · StorageClass：动态存储按需创建 PV](17-StorageClass.md)
-- [第 18 篇 · 存储实战：MySQL/Redis 持久化部署](18-存储实战.md)
+- [第 15 篇 · 容器重启数据就没了？给它装块硬盘](15-Volume基础.md)
+- [第 16 篇 · 像申请工位一样申请存储：PV 与 PVC](16-PV-PVC详解.md)
+- [第 17 篇 · 客房自动分配：StorageClass 按需建房](17-StorageClass.md)
+- [第 18 篇 · 删掉 Pod 数据还在？K8s 存储实战](18-存储实战.md)

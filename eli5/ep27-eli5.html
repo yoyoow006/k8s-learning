@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Running≠能用？上探针三件套</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 27 篇</div>
+  <h1>Running ≠ 能用？<br>上探针三件套</h1>
+  <p class="sub">进程活着，不代表应用健康——<br>得让"护士查房"说了算</p>
+  <svg viewBox="0 0 900 320">
+    <!-- no probe -->
+    <rect x="30" y="40" width="390" height="240" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="225" y="85" text-anchor="middle" fill="#ff6b6b" font-size="26" font-weight="bold">❌ 只看 Running</text>
+    <text x="225" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">人还在床上，就开始接客</text>
+    <text x="225" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">结果满屏 502 😵</text>
+    <text x="225" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">死锁假死？没人发现</text>
+    <text x="225" y="245" text-anchor="middle" fill="#ff6b6b" font-size="21" font-weight="bold">Running 只是"有呼吸" 😴</text>
+    <!-- arrow -->
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- probes -->
+    <rect x="480" y="40" width="390" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="85" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">✅ 护士查房三件套</text>
+    <text x="675" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">测心跳：死了自动抢救</text>
+    <text x="675" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">问状态：没好利索别接客</text>
+    <text x="675" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">刚醒来：先慢慢观察</text>
+    <text x="675" y="245" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">Probe = K8s 的查房护士 🩺</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 三种探针 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">01 · 查房三件套</div>
+  <h2>三种探针 = 护士的三问 🩺</h2>
+  <p class="sub">kubelet 就是节点上那位巡逻护士</p>
+  <svg viewBox="0 0 900 300">
+    <!-- liveness -->
+    <rect x="40" y="30" width="260" height="230" rx="16" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="170" y="80" text-anchor="middle" font-size="34">💓</text>
+    <text x="170" y="120" text-anchor="middle" fill="#ff6b6b" font-size="20" font-weight="bold">Liveness 存活探针</text>
+    <text x="170" y="152" text-anchor="middle" fill="#e8ecf3" font-size="17">"病人还活着吗？"</text>
+    <text x="170" y="188" text-anchor="middle" fill="#9fb0c9" font-size="15">查心跳 · 死锁 · 假死</text>
+    <text x="170" y="228" text-anchor="middle" fill="#ff6b6b" font-size="16" font-weight="bold">挂了 → 重启（抢救）⚡</text>
+    <!-- readiness -->
+    <rect x="320" y="30" width="260" height="230" rx="16" fill="#3a2e1a" stroke="#ffd54a" stroke-width="2"/>
+    <text x="450" y="80" text-anchor="middle" font-size="34">🚦</text>
+    <text x="450" y="120" text-anchor="middle" fill="#ffd54a" font-size="20" font-weight="bold">Readiness 就绪探针</text>
+    <text x="450" y="152" text-anchor="middle" fill="#e8ecf3" font-size="17">"现在能接客吗？"</text>
+    <text x="450" y="188" text-anchor="middle" fill="#9fb0c9" font-size="15">查依赖 · 查自身状态</text>
+    <text x="450" y="228" text-anchor="middle" fill="#ffd54a" font-size="16" font-weight="bold">挂了 → 停止接客（不抢救）🚶</text>
+    <!-- startup -->
+    <rect x="600" y="30" width="260" height="230" rx="16" fill="#1a2e3a" stroke="#2f6fed" stroke-width="2"/>
+    <text x="730" y="80" text-anchor="middle" font-size="34">🌱</text>
+    <text x="730" y="120" text-anchor="middle" fill="#2f6fed" font-size="20" font-weight="bold">Startup 启动探针</text>
+    <text x="730" y="152" text-anchor="middle" fill="#e8ecf3" font-size="17">"睡醒了吗？"</text>
+    <text x="730" y="188" text-anchor="middle" fill="#9fb0c9" font-size="15">只盯启动阶段</text>
+    <text x="730" y="228" text-anchor="middle" fill="#2f6fed" font-size="16" font-weight="bold">没醒前，另两位不下班别上班 🌙</text>
+  </svg>
+  <p class="footer-note">默认值陷阱 ⚠️：不配 Liveness = 永远算活着；不配 Readiness = 一启动就接客；<span class="em">至少把 Readiness 配上</span></p>
+</div>
+
+<!-- SECTION 3: 检查方式 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">02 · 查房手法</div>
+  <h2>四种手法，选一种就够 🔍</h2>
+  <p class="sub">每种探针都能自选检查方式</p>
+  <svg viewBox="0 0 900 260">
+    <!-- http -->
+    <rect x="40" y="30" width="190" height="190" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="135" y="80" text-anchor="middle" font-size="30">💬</text>
+    <text x="135" y="118" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">HTTP GET</text>
+    <text x="135" y="150" text-anchor="middle" fill="#e8ecf3" font-size="15">问诊：主动聊两句</text>
+    <text x="135" y="180" text-anchor="middle" fill="#e8ecf3" font-size="15">灵活 · 便宜</text>
+    <text x="135" y="207" text-anchor="middle" fill="#5dd97c" font-size="16" font-weight="bold">首选 ✅</text>
+    <!-- tcp -->
+    <rect x="250" y="30" width="190" height="190" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="345" y="80" text-anchor="middle" font-size="30">🚪</text>
+    <text x="345" y="118" text-anchor="middle" fill="#2f6fed" font-size="19" font-weight="bold">TCP Socket</text>
+    <text x="345" y="150" text-anchor="middle" fill="#e8ecf3" font-size="15">敲门：有回应就行</text>
+    <text x="345" y="180" text-anchor="middle" fill="#9fb0c9" font-size="14">适合数据库 / MQ</text>
+    <text x="345" y="207" text-anchor="middle" fill="#9fb0c9" font-size="14">但不知道人清不清醒</text>
+    <!-- exec -->
+    <rect x="460" y="30" width="190" height="190" rx="14" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="555" y="80" text-anchor="middle" font-size="30">🩻</text>
+    <text x="555" y="118" text-anchor="middle" fill="#8b5cf6" font-size="19" font-weight="bold">Exec</text>
+    <text x="555" y="150" text-anchor="middle" fill="#e8ecf3" font-size="15">全身体检：跑个脚本</text>
+    <text x="555" y="180" text-anchor="middle" fill="#e8ecf3" font-size="15">最灵活但开销大 💸</text>
+    <text x="555" y="207" text-anchor="middle" fill="#9fb0c9" font-size="14">不到万不得已别用</text>
+    <!-- grpc -->
+    <rect x="670" y="30" width="190" height="190" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="765" y="80" text-anchor="middle" font-size="30">📡</text>
+    <text x="765" y="118" text-anchor="middle" fill="#ffd54a" font-size="19" font-weight="bold">gRPC</text>
+    <text x="765" y="150" text-anchor="middle" fill="#e8ecf3" font-size="15">专线对讲机</text>
+    <text x="765" y="180" text-anchor="middle" fill="#e8ecf3" font-size="15">原生支持 · 高效</text>
+    <text x="765" y="207" text-anchor="middle" fill="#9fb0c9" font-size="14">gRPC 微服务专属</text>
+  </svg>
+  <p class="footer-note">经验法则：Web/API 服务一律 <span class="ok">HTTP GET</span>，一个健康端点 + 一个端口号，完事</p>
+</div>
+
+<!-- SECTION 4: Liveness 只管自己 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">03 · Liveness 铁律</div>
+  <h2>护士只量这位病人的心跳 ⚠️</h2>
+  <p class="sub">重启治不好隔壁机房的停电</p>
+  <svg viewBox="0 0 900 280">
+    <!-- bad -->
+    <rect x="30" y="30" width="390" height="210" rx="18" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="225" y="72" text-anchor="middle" fill="#ff6b6b" font-size="22" font-weight="bold">❌ /health 查了 DB + Redis</text>
+    <text x="225" y="112" text-anchor="middle" fill="#e8ecf3" font-size="17">数据库挂了 → 检查失败</text>
+    <text x="225" y="144" text-anchor="middle" fill="#e8ecf3" font-size="17">所有 Pod 反复重启</text>
+    <text x="225" y="176" text-anchor="middle" fill="#e8ecf3" font-size="17">数据库还是挂的</text>
+    <text x="225" y="218" text-anchor="middle" fill="#ff6b6b" font-size="20" font-weight="bold">雪崩 ☠️ 重启不治病</text>
+    <!-- arrow -->
+    <text x="450" y="150" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- good -->
+    <rect x="480" y="30" width="390" height="210" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="72" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">✅ /healthz 只查自己</text>
+    <text x="675" y="112" text-anchor="middle" fill="#e8ecf3" font-size="17">内存 · 线程池 · 死锁</text>
+    <text x="675" y="144" text-anchor="middle" fill="#e8ecf3" font-size="17">挂了重启才有意义</text>
+    <text x="675" y="176" text-anchor="middle" fill="#e8ecf3" font-size="17">依赖交给 Readiness 管</text>
+    <text x="675" y="218" text-anchor="middle" fill="#5dd97c" font-size="20" font-weight="bold">分工明确，各司其职 💪</text>
+  </svg>
+  <div class="cmd" style="margin-top:20px"># Liveness 端点三原则：
+# 只查自己 · 响应 < 50ms · 不碰外部 I/O
+# 容错拉满：failureThreshold ≥ 3，timeoutSeconds ≥ 3</div>
+</div>
+
+<!-- SECTION 5: Readiness -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">04 · Readiness</div>
+  <h2>依赖挂了？先别接客 🚦</h2>
+  <p class="sub">移出排队 ≠ 送进抢救室</p>
+  <svg viewBox="0 0 900 290">
+    <!-- title strip -->
+    <text x="450" y="40" text-anchor="middle" fill="#9fb0c9" font-size="17">场景：Redis 突然挂了 30 秒，然后恢复</text>
+    <!-- bad row -->
+    <rect x="40" y="70" width="820" height="85" rx="14" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="70" y="105" fill="#ff6b6b" font-size="17" font-weight="bold">❌ Liveness 顺手查 Redis</text>
+    <text x="70" y="135" fill="#e8ecf3" font-size="16">Redis 挂 → 全员重启 → 恢复了还在重启 → 雪崩</text>
+    <text x="810" y="120" text-anchor="end" font-size="34">☠️</text>
+    <!-- good row -->
+    <rect x="40" y="175" width="820" height="85" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+    <text x="70" y="210" fill="#5dd97c" font-size="17" font-weight="bold">✅ Readiness 查 Redis</text>
+    <text x="70" y="240" fill="#e8ecf3" font-size="16">暂时移出队列不接客 → Redis 恢复 → 自动加回，全程无感</text>
+    <text x="810" y="225" text-anchor="end" font-size="34">😌</text>
+  </svg>
+  <p class="footer-note">滚动更新同理：<span class="em">新 Pod 先过 Readiness，再接流量</span>——旧 Pod 在新 Pod 就绪前不被替换，用户毫无察觉 ✅</p>
+</div>
+
+<!-- SECTION 6: Startup -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">05 · Startup</div>
+  <h2>别给没睡醒的人做体能测试 🌙</h2>
+  <p class="sub">Java 要睡 90 秒，你 30 秒就开始测？</p>
+  <svg viewBox="0 0 900 300">
+    <!-- no startup -->
+    <rect x="30" y="30" width="390" height="230" rx="18" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="225" y="70" text-anchor="middle" fill="#ff6b6b" font-size="21" font-weight="bold">❌ 没有 Startup 探针</text>
+    <text x="225" y="108" text-anchor="middle" fill="#e8ecf3" font-size="16">0s 开始睡 → 30s 被查 ❌</text>
+    <text x="225" y="138" text-anchor="middle" fill="#e8ecf3" font-size="16">40s ❌ → 50s ❌ → 重启！</text>
+    <text x="225" y="172" text-anchor="middle" fill="#e8ecf3" font-size="16">重新睡 90 秒 → 又被杀</text>
+    <text x="225" y="225" text-anchor="middle" fill="#ff6b6b" font-size="19" font-weight="bold">永远睡不醒 CrashLoopBackOff 🔁</text>
+    <!-- arrow -->
+    <text x="450" y="160" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- with startup -->
+    <rect x="480" y="30" width="390" height="230" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="70" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">✅ 加上 Startup 探针</text>
+    <text x="675" y="108" text-anchor="middle" fill="#e8ecf3" font-size="16">启动期：只有 Startup 巡逻 🌙</text>
+    <text x="675" y="138" text-anchor="middle" fill="#e8ecf3" font-size="16">Liveness / Readiness 暂停</text>
+    <text x="675" y="172" text-anchor="middle" fill="#e8ecf3" font-size="16">睡醒通过后 → 另两位才上班</text>
+    <text x="675" y="225" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">慢启动应用的安全气囊 🛡️</text>
+  </svg>
+  <p class="footer-note">口诀：<span class="em">启动超过 30 秒的应用（Java / ML 模型加载）必配 Startup</span>，给足 5 分钟（failureThreshold 30 × 10s）</p>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">06 · 总结</div>
+  <h2>一句话记住三探针 🎯</h2>
+  <p class="sub">查房三问：活着吗？能接客吗？睡醒了吗？</p>
+  <div class="card" style="text-align:center">
+    <p style="font-size:24px; line-height:1.7">
+    <span style="color:#ff6b6b;font-weight:700">Liveness</span> = 心跳，挂了就抢救 💓<br>
+    <span style="color:#ffd54a;font-weight:700">Readiness</span> = 门诊，没好就停号 🚦<br>
+    <span style="color:#2f6fed;font-weight:700">Startup</span> = 睡醒测试，护慢启动 🌱</p>
+    <p class="footer-note" style="margin-top:16px">最重要的一条：<span class="em">Liveness 和 Readiness 必须用不同端点</span>——一个只查自己，一个查依赖</p>
+  </div>
+  <div class="cmd"># 探针出问题？两条命令定位：
+kubectl describe pod api-gateway | grep -i probe
+kubectl logs api-gateway --previous   # 被杀前的遗言</div>
+  <div class="cmd" style="margin-top:14px">下集预告：CI/CD 全景——从 Jenkins 到 GitOps，上线全自动 🚀</div>
+</div>
+
+</body>
+</html>

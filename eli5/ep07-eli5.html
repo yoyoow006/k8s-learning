@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K8s 分宿舍：Pod 住哪谁说了算</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 7 篇</div>
+  <h1>K8s 分宿舍：<br>Pod 住哪谁说了算</h1>
+  <p class="sub">几千个新生报到，宿舍科怎么分房？<br>调度器 = 大学宿舍管理员</p>
+  <svg viewBox="0 0 900 320">
+    <!-- student = pod -->
+    <rect x="20" y="40" width="380" height="240" rx="20" fill="#1a2334" stroke="#2f6fed" stroke-width="3"/>
+    <text x="210" y="85" text-anchor="middle" fill="#2f6fed" font-size="28" font-weight="bold">🎓 新生 = Pod</text>
+    <text x="210" y="125" text-anchor="middle" fill="#e8ecf3" font-size="19">要一张床位（CPU/内存）</text>
+    <text x="210" y="160" text-anchor="middle" fill="#e8ecf3" font-size="19">有偏好（南向？SSD？）</text>
+    <text x="210" y="195" text-anchor="middle" fill="#e8ecf3" font-size="19">有专业要求（要 GPU）</text>
+    <text x="210" y="240" text-anchor="middle" fill="#9fb0c9" font-size="19">刚报到，还没床位 🛏️</text>
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- dorm manager -->
+    <rect x="500" y="40" width="380" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="690" y="85" text-anchor="middle" fill="#5dd97c" font-size="28" font-weight="bold">🏢 调度器 = 宿管</text>
+    <text x="690" y="125" text-anchor="middle" fill="#e8ecf3" font-size="19">先排除不合格的楼</text>
+    <text x="690" y="160" text-anchor="middle" fill="#e8ecf3" font-size="19">再给剩下的楼打分</text>
+    <text x="690" y="195" text-anchor="middle" fill="#e8ecf3" font-size="19">选最高分，安排入住</text>
+    <text x="690" y="240" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">过滤 → 打分 → 绑定</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 调度三步 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">01 · 三步定床位</div>
+  <h2>过滤 → 打分 → 绑定</h2>
+  <p class="sub">先淘汰，再择优，最后盖章入住</p>
+  <svg viewBox="0 0 900 420">
+    <!-- pod -->
+    <rect x="60" y="30" width="180" height="70" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="150" y="60" text-anchor="middle" font-size="20">📦</text>
+    <text x="150" y="88" text-anchor="middle" fill="#2f6fed" font-size="17" font-weight="bold">新 Pod 排队中</text>
+    <!-- filter -->
+    <path d="M 240 65 L 330 65" stroke="#5f7392" stroke-width="3"/>
+    <polygon points="330,65 318,58 318,72" fill="#5f7392"/>
+    <rect x="335" y="25" width="230" height="80" rx="14" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="450" y="55" text-anchor="middle" fill="#ff6b6b" font-size="19" font-weight="bold">🚫 第一步：过滤</text>
+    <text x="450" y="85" text-anchor="middle" fill="#e8ecf3" font-size="15">床位不够 / 门禁不符 / 楼在维修</text>
+    <!-- remaining nodes -->
+    <path d="M 570 65 L 660 65" stroke="#5f7392" stroke-width="3"/>
+    <polygon points="660,65 648,58 648,72" fill="#5f7392"/>
+    <g>
+      <rect x="665" y="30" width="200" height="35" rx="8" fill="#3a1e1e" stroke="#ff6b6b"/>
+      <text x="765" y="53" text-anchor="middle" fill="#ff6b6b" font-size="14">node-2 满了 ❌</text>
+      <rect x="665" y="72" width="200" height="35" rx="8" fill="#122b1e" stroke="#5dd97c"/>
+      <text x="765" y="95" text-anchor="middle" fill="#5dd97c" font-size="14">node-1 ✓ node-5 ✓</text>
+    </g>
+    <!-- score -->
+    <path d="M 765 115 L 765 155" stroke="#5f7392" stroke-width="3"/>
+    <polygon points="765,155 758,143 772,143" fill="#5f7392"/>
+    <rect x="335" y="160" width="530" height="90" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="600" y="195" text-anchor="middle" fill="#ffd54a" font-size="19" font-weight="bold">⭐ 第二步：打分</text>
+    <g font-size="15" fill="#e8ecf3">
+      <text x="380" y="230">node-1：资源紧 ★★★☆☆</text>
+      <text x="680" y="230">node-5：有 SSD 镜像 ★★★★★</text>
+    </g>
+    <!-- bind -->
+    <path d="M 600 250 L 600 290" stroke="#5f7392" stroke-width="3"/>
+    <polygon points="600,290 593,278 607,278" fill="#5f7392"/>
+    <rect x="335" y="295" width="530" height="90" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="600" y="330" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">🏷️ 第三步：绑定</text>
+    <text x="600" y="365" text-anchor="middle" fill="#e8ecf3" font-size="15">把 "node-5" 写进 Pod → 管家 kubelet 安排入住</text>
+  </svg>
+  <p class="footer-note">注意：调度器只管<span class="em">第一次分房</span>。住下之后它不搬家（动态迁移另有工具）</p>
+</div>
+
+<!-- SECTION 3: 亲和性 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">02 · Pod 挑房间</div>
+  <h2>亲和性：学生填志愿</h2>
+  <p class="sub">硬约束 = 必须满足；软约束 = 尽量满足</p>
+  <svg viewBox="0 0 900 300">
+    <!-- hard -->
+    <rect x="30" y="30" width="400" height="240" rx="18" fill="#1a2334" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="230" y="70" text-anchor="middle" fill="#ff6b6b" font-size="22" font-weight="bold">硬约束 = 必须条款 📕</text>
+    <text x="230" y="115" text-anchor="middle" fill="#e8ecf3" font-size="18">"必须住一、二号楼（可用区）"</text>
+    <text x="230" y="155" text-anchor="middle" fill="#e8ecf3" font-size="18">"必须带 GPU 的房间"</text>
+    <text x="230" y="205" text-anchor="middle" fill="#ff6b6b" font-size="17" font-weight="bold">不满足 → 宁可等，也不将就</text>
+    <text x="230" y="240" text-anchor="middle" fill="#9fb0c9" font-size="15">（一直 Pending = 一直在等床位）</text>
+    <!-- soft -->
+    <rect x="470" y="30" width="400" height="240" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+    <text x="670" y="70" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">软约束 = 志愿偏好 📗</text>
+    <text x="670" y="115" text-anchor="middle" fill="#e8ecf3" font-size="18">"优先选 SSD 的楼（权重 80）"</text>
+    <text x="670" y="155" text-anchor="middle" fill="#e8ecf3" font-size="18">"希望离同伴近一点"</text>
+    <text x="670" y="205" text-anchor="middle" fill="#5dd97c" font-size="17" font-weight="bold">不满足也能住，只是加分</text>
+    <text x="670" y="240" text-anchor="middle" fill="#9fb0c9" font-size="15">（打分时的加权项）</text>
+  </svg>
+  <p class="footer-note">反亲和（Anti-Affinity）= <span class="em">"别把我们宿舍安排在同一栋楼"</span>——MySQL 主从分不同可用区，一栋楼塌了不团灭</p>
+</div>
+
+<!-- SECTION 4: 污点与容忍 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">03 · 房间赶人</div>
+  <h2>污点与容忍：门禁卡制度</h2>
+  <p class="sub">亲和性是 Pod 选节点，污点是节点拒 Pod</p>
+  <svg viewBox="0 0 900 330">
+    <!-- tainted node -->
+    <rect x="40" y="40" width="380" height="240" rx="18" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="230" y="80" text-anchor="middle" fill="#ff6b6b" font-size="22" font-weight="bold">🔒 GPU 专用楼</text>
+    <text x="230" y="115" text-anchor="middle" fill="#e8ecf3" font-size="18">门上贴告示：</text>
+    <rect x="90" y="135" width="280" height="44" rx="10" fill="#3a1e1e"/>
+    <text x="230" y="163" text-anchor="middle" fill="#ffd54a" font-size="17" font-weight="bold">dedicated=gpu：NoSchedule</text>
+    <text x="230" y="215" text-anchor="middle" fill="#9fb0c9" font-size="16">没这张"门禁卡"（Toleration）</text>
+    <text x="230" y="245" text-anchor="middle" fill="#9fb0c9" font-size="16">→ 别来敲门</text>
+    <!-- tolerating pod -->
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <rect x="500" y="40" width="380" height="240" rx="18" fill="#122b1e" stroke="#5dd97c" stroke-width="2"/>
+    <text x="690" y="80" text-anchor="middle" fill="#5dd97c" font-size="22" font-weight="bold">🪪 带 GPU 训练的 Pod</text>
+    <text x="690" y="120" text-anchor="middle" fill="#e8ecf3" font-size="18">自带容忍：</text>
+    <rect x="550" y="140" width="280" height="44" rx="10" fill="#1e3d2c"/>
+    <text x="690" y="168" text-anchor="middle" fill="#5dd97c" font-size="17" font-weight="bold">tolerations: dedicated=gpu</text>
+    <text x="690" y="215" text-anchor="middle" fill="#5dd97c" font-size="16">✅ 刷卡进楼，顺利入住</text>
+    <text x="690" y="250" text-anchor="middle" fill="#9fb0c9" font-size="14">普通 Pod 没有 → 自动绕开这栋楼</text>
+  </svg>
+  <div class="grid3" style="margin-top:10px">
+    <div class="pill"><b>NoSchedule</b>不容忍别来 🚫</div>
+    <div class="pill"><b>PreferNoSchedule</b>尽量别来 🤏</div>
+    <div class="pill"><b>NoExecute</b>来了也赶走 🥾</div>
+  </div>
+</div>
+
+<!-- SECTION 5: 优先级 + 均匀分布 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">04 · 抢床位与分班</div>
+  <h2>床位紧张，谁优先？</h2>
+  <p class="sub">高优先级可以抢占，重要服务要分散风险</p>
+  <div class="grid2">
+    <div class="card">
+      <b style="font-size:20px;color:#ffd54a">VIP 床位制度 👑</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:10px">高优先级 Pod 排不上队时：</p>
+      <svg viewBox="0 0 360 150">
+        <rect x="10" y="10" width="150" height="50" rx="10" fill="#3a1e1e" stroke="#ff6b6b"/>
+        <text x="85" y="40" text-anchor="middle" fill="#ff6b6b" font-size="15">低优先级被请走</text>
+        <polygon points="170,35 158,28 158,42" fill="#5f7392"/>
+        <rect x="200" y="10" width="150" height="50" rx="10" fill="#122b1e" stroke="#5dd97c"/>
+        <text x="275" y="40" text-anchor="middle" fill="#5dd97c" font-size="15">关键服务入住 ✅</text>
+        <text x="180" y="100" text-anchor="middle" fill="#9fb0c9" font-size="14">先温和通知（SIGTERM）</text>
+        <text x="180" y="130" text-anchor="middle" fill="#9fb0c9" font-size="14">再强制清退（SIGKILL）</text>
+      </svg>
+    </div>
+    <div class="card">
+      <b style="font-size:20px;color:#5dd97c">鸡蛋别放一个篮子 🥚</b>
+      <svg viewBox="0 0 380 150">
+        <text x="80" y="25" text-anchor="middle" fill="#ff6b6b" font-size="15">❌ 全挤一栋楼</text>
+        <rect x="30" y="38" width="100" height="20" fill="#ff6b6b"/>
+        <rect x="30" y="62" width="100" height="20" fill="#ff6b6b"/>
+        <rect x="30" y="86" width="100" height="20" fill="#ff6b6b"/>
+        <text x="280" y="25" text-anchor="middle" fill="#5dd97c" font-size="15">✅ 三栋楼均分</text>
+        <rect x="230" y="38" width="100" height="20" fill="#5dd97c"/>
+        <rect x="230" y="62" width="100" height="20" fill="#5dd97c"/>
+        <rect x="230" y="86" width="100" height="20" fill="#5dd97c"/>
+        <text x="135" y="130" text-anchor="middle" fill="#9fb0c9" font-size="13">一栋塌了全挂</text>
+        <text x="335" y="130" text-anchor="middle" fill="#9fb0c" font-size="13">只损失 1/3</text>
+      </svg>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">TopologySpread：任意两楼 Pod 数差 ≤ 1</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: QoS -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">05 · 谁先被请走</div>
+  <h2>QoS：宿舍楼缺电先断谁</h2>
+  <p class="sub">节点内存不足时，按"合同"决定清退顺序</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center; border:2px solid #5dd97c">
+      <div style="font-size:44px">💎</div>
+      <b style="font-size:19px;color:#5dd97c">Guaranteed</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">申请多少用多少<br>签了完整合同<br><span class="ok">最后被断电</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">📱</div>
+      <b style="font-size:19px;color:#ffd54a">Burstable</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">只签了部分条款<br><span class="em">中间被断电</span></p>
+    </div>
+    <div class="card" style="text-align:center; border:2px solid #ff6b6b">
+      <div style="font-size:44px">🎈</div>
+      <b style="font-size:19px;color:#ff6b6b">BestEffort</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">啥合同都没签<br><span class="bad">最先被断电</span></p>
+    </div>
+  </div>
+  <div class="card" style="text-align:center; margin-top:10px">
+    <p style="font-size:20px">生产环境务必给 Pod 设 <span class="em">requests / limits</span><br>不设合同 = 随时可能被请出宿舍 🚪</p>
+  </div>
+</div>
+
+<!-- SECTION 7: 总结 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">06 · 一图记住</div>
+  <h2>宿管的完整工作流</h2>
+  <p class="sub">五个工具，各管一件事</p>
+  <svg viewBox="0 0 900 240">
+    <g>
+      <rect x="30" y="40" width="160" height="150" rx="16" fill="#1a2334"/>
+      <text x="110" y="90" text-anchor="middle" font-size="30">📋</text>
+      <text x="110" y="130" text-anchor="middle" fill="#2f6fed" font-size="17" font-weight="bold">过滤</text>
+      <text x="110" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">不合格先淘汰</text>
+      <rect x="205" y="40" width="160" height="150" rx="16" fill="#1a2334"/>
+      <text x="285" y="90" text-anchor="middle" font-size="30">⭐</text>
+      <text x="285" y="130" text-anchor="middle" fill="#ffd54a" font-size="17" font-weight="bold">打分</text>
+      <text x="285" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">偏好加权择优</text>
+      <rect x="380" y="40" width="160" height="150" rx="16" fill="#1a2334"/>
+      <text x="460" y="90" text-anchor="middle" font-size="30">🪪</text>
+      <text x="460" y="130" text-anchor="middle" fill="#ff6b6b" font-size="17" font-weight="bold">污点容忍</text>
+      <text x="460" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">门禁卡进专用楼</text>
+      <rect x="555" y="40" width="160" height="150" rx="16" fill="#1a2334"/>
+      <text x="635" y="90" text-anchor="middle" font-size="30">👑</text>
+      <text x="635" y="130" text-anchor="middle" fill="#8b5cf6" font-size="17" font-weight="bold">优先级</text>
+      <text x="635" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">紧张时能抢占</text>
+      <rect x="730" y="40" width="160" height="150" rx="16" fill="#1a2334"/>
+      <text x="810" y="90" text-anchor="middle" font-size="30">🥚</text>
+      <text x="810" y="130" text-anchor="middle" fill="#5dd97c" font-size="17" font-weight="bold">均匀分布</text>
+      <text x="810" y="160" text-anchor="middle" fill="#9fb0c9" font-size="13">鸡蛋分篮放</text>
+    </g>
+    <polygon points="195,115 205,115 200,125" fill="#5f7392"/>
+    <polygon points="370,115 380,115 375,125" fill="#5f7392"/>
+    <polygon points="545,115 555,115 550,125" fill="#5f7392"/>
+    <polygon points="720,115 730,115 725,125" fill="#5f7392"/>
+  </svg>
+  <div class="card" style="text-align:center">
+    <p style="font-size:20px">Pod 一直 <span class="bad">Pending</span>？<br>看 Event：床位不够？门禁不符？标签不匹配？</p>
+  </div>
+  <div class="cmd" style="margin-top:22px">下集预告：几百个 Pod 怎么互相喊话？K8s 网络模型的四条铁律 📞</div>
+</div>
+
+</body>
+</html>

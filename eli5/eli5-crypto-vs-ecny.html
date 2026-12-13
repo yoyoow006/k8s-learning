@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELI5：虚拟货币 vs 数字人民币</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#101828; color:#e6ebf2; line-height:1.5; }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 80px; }
+
+  header { text-align:center; padding:48px 0 32px; }
+  header h1 { font-size:clamp(28px,6vw,50px); color:#fff; }
+  header h1 .g { color:#facc15; }
+  header h1 .r { color:#f87171; }
+  header p.sub { margin-top:14px; font-size:clamp(15px,3vw,21px); color:#94a3b8; }
+
+  section { margin-top:56px; }
+  .tag { display:inline-block; background:#1e293b; color:#facc15; font-size:14px; letter-spacing:3px; padding:6px 16px; border-radius:999px; margin-bottom:18px; }
+  h2 { font-size:clamp(23px,4.5vw,34px); color:#fff; margin-bottom:24px; }
+  .note { margin-top:16px; color:#94a3b8; font-size:15px; text-align:center; }
+
+  /* 对比卡 */
+  .cards { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; }
+  .card { flex:1 1 320px; max-width:430px; background:#16213a; border:1px solid #2a3a56; border-radius:20px; padding:28px 22px; text-align:center; }
+  .card .icon { font-size:64px; }
+  .card h3 { font-size:21px; margin:12px 0 8px; }
+  .card .who { display:inline-block; font-size:14px; padding:4px 14px; border-radius:999px; margin-bottom:12px; }
+  .card.gold { border-color:#facc15; }
+  .card.gold .who { background:#3a3005; color:#facc15; }
+  .card.red { border-color:#f87171; }
+  .card.red .who { background:#3d1515; color:#f87171; }
+  .vs { align-self:center; font-size:30px; font-weight:800; color:#475569; flex:0 0 auto; }
+
+  .facts { margin-top:18px; text-align:left; }
+  .facts p { font-size:15px; color:#cbd5e1; margin:8px 0; }
+  .facts b { color:#fff; }
+
+  /* 发行方对比 */
+  .issuer { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
+  .issuer .col { flex:1 1 320px; max-width:430px; border-radius:20px; padding:26px 22px; }
+  .issuer .h1c { background:#16213a; border:2px dashed #facc15; }
+  .issuer .h2c { background:#16213a; border:2px dashed #f87171; }
+  .issuer h3 { text-align:center; font-size:19px; margin-bottom:18px; }
+  .chain { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .node { background:#22304d; border-radius:12px; padding:10px 14px; font-size:14px; color:#cbd5e1; text-align:center; }
+  .node.big { background:#facc15; color:#1a1600; font-weight:700; }
+  .arrow { color:#64748b; font-size:20px; }
+
+  /* 三大原因 */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .tile { background:#16213a; border:1px solid #2a3a56; border-radius:18px; padding:28px 20px; text-align:center; }
+  .tile .emoji { font-size:52px; }
+  .tile h3 { font-size:18px; margin:12px 0 8px; color:#f87171; }
+  .tile p { font-size:14px; color:#94a3b8; }
+
+  /* 提醒 */
+  .cool { background:linear-gradient(135deg,#2a1a1a,#16213a); border:1px solid #7a3b3b; border-radius:20px; padding:32px 24px; text-align:center; }
+  .cool p.big { font-size:clamp(17px,3vw,23px); color:#facc15; font-weight:700; }
+  .cool p.small { margin-top:12px; color:#94a3b8; }
+
+  footer { margin-top:64px; text-align:center; color:#475569; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><span class="g">比特币</span> vs <span class="r">数字人民币</span></h1>
+  <p class="sub">一句话：一个是谁都管不了的"野孩子"，一个是国家亲生的"电子现金"</p>
+</header>
+
+<!-- 1. 都是"手机里的钱"，但完全不是一回事 -->
+<section>
+  <span class="tag">① 别搞混</span>
+  <h2>名字都带"数字"，本质完全不同</h2>
+  <div class="cards">
+    <div class="card gold">
+      <div class="icon">₿</div>
+      <h3>虚拟货币（比特币等）</h3>
+      <span class="who">谁发行的？❓ 没有老板</span>
+      <div class="facts">
+        <p>🌐 全世界电脑一起记账</p>
+        <p>📊 价格大起大落，今天买车明天买不起面</p>
+        <p>🎭 匿名，谁在用很难查</p>
+      </div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="card red">
+      <div class="icon">¥</div>
+      <h3>数字人民币（e-CNY）</h3>
+      <span class="who">谁发行的？🇨🇳 中国人民银行</span>
+      <div class="facts">
+        <p>💰 和纸币 1:1 等值，不会涨价跌价</p>
+        <p>🏦 国家信用背书，就是"钱"本身</p>
+        <p>📱 离线也能付款，像扫码版的现金</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">💡 数字人民币 = 人民币的"电子形态"；比特币 = 一种价格波动剧烈的"数字资产"</p>
+</section>
+
+<!-- 2. 最大区别：谁说了算 -->
+<section>
+  <span class="tag">② 最大区别</span>
+  <h2>钱，谁说了算？</h2>
+  <div class="issuer">
+    <div class="col h1c">
+      <h3>数字人民币：中心化 🏛️</h3>
+      <div class="chain">
+        <div class="node big">人民银行</div><div class="arrow">→</div>
+        <div class="node">银行/支付宝</div><div class="arrow">→</div>
+        <div class="node">你的钱包</div>
+      </div>
+      <p class="note" style="text-align:left">央行统一发行、统一管理。<br>像纸币一样有"央行妈妈"，<br>丢了能查、骗局能追、总量可控。</p>
+    </div>
+    <div class="col h2c">
+      <h3>比特币：去中心化 🕸️</h3>
+      <div class="chain">
+        <div class="node">电脑A</div><div class="node">电脑B</div><div class="node">电脑C</div><div class="node">电脑D</div>
+      </div>
+      <p class="note" style="text-align:left">没有老板，全球矿机共同记账。<br>好处：没人能随意印钞；<br>代价：没人帮你追回被骗的币，<br>也没人给它"定价值"。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 为什么国内不合法 -->
+<section>
+  <span class="tag">③ 重点</span>
+  <h2>为什么虚拟货币在国内不合法？</h2>
+  <div class="grid">
+    <div class="tile"><div class="emoji">🎭</div><h3>洗钱和诈骗的温床</h3><p>匿名 + 跨境秒转<br>骗子、赌博、赃款<br>顺着它就"消失"了</p></div>
+    <div class="tile"><div class="emoji">🎰</div><h3>投机风险巨大</h3><p>一天涨跌 20% 很常见<br>暴涨暴跌收割散户<br>"炒币暴富"多是接盘悲剧</p></div>
+    <div class="tile"><div class="emoji">⚡</div><h3>疯狂耗电挖矿</h3><p>挖比特币耗电超过<br>很多中等国家全国用电<br>与碳中和目标冲突</p></div>
+    <div class="tile"><div class="emoji">🏛️</div><h3>冲击货币主权</h3><p>货币发行必须由国家管<br>私人"造币"绕开监管<br>威胁金融稳定</p></div>
+  </div>
+  <p class="note">📌 2021年起，国家明确：虚拟货币相关业务活动一律属于非法金融活动，交易平台和"挖矿"全部清退</p>
+</section>
+
+<!-- 4. 冷静一下 -->
+<section>
+  <div class="cool">
+    <span class="tag">④ 一句话总结</span>
+    <h2 style="margin-bottom:8px;">记住这个对比</h2>
+    <p class="big">数字人民币：国家发行的"电子现金"，合法，是钱本身<br>虚拟货币：没人背书的"数字投机品"，国内不合法</p>
+    <p class="small">一个想解决"付钱更方便"，一个本质是"赌价格涨跌"——出发点不同，命运自然不同。</p>
+  </div>
+</section>
+
+<footer>ELI5 图解 · 虚拟货币 vs 数字人民币</footer>
+</div>
+</body>
+</html>

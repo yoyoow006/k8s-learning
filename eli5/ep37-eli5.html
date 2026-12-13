@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>凌晨三点 Pod 挂了？医生式排查</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .big-num { font-size:56px; font-weight:800; color:#2f6fed; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+  .arrow { font-size:40px; color:#5f7392; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 37 篇 · 完结篇</div>
+  <h1>凌晨三点 Pod 挂了？<br>像医生一样排查</h1>
+  <p class="sub">不背命令，背流程：望 → 闻 → 问 → 切 → 查<br>从症状到根因，对症下药</p>
+  <svg viewBox="0 0 900 320">
+    <!-- 慌乱 -->
+    <rect x="30" y="40" width="390" height="240" rx="20" fill="#2b1a1e" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="225" y="85" text-anchor="middle" fill="#ff6b6b" font-size="26" font-weight="bold">😵 没有框架的排查</text>
+    <text x="225" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">告警轰炸：Crash / NotReady</text>
+    <text x="225" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">命令一堆，不知从哪下手</text>
+    <text x="225" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">describe 几百行，越看越糊</text>
+    <text x="225" y="245" text-anchor="middle" fill="#ff6b6b" font-size="21" font-weight="bold">瞎翻 2 小时，病根没找到</text>
+    <!-- arrow -->
+    <text x="450" y="180" text-anchor="middle" fill="#5f7392" font-size="56">➜</text>
+    <!-- 医生流程 -->
+    <rect x="480" y="40" width="390" height="240" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="675" y="85" text-anchor="middle" fill="#5dd97c" font-size="26" font-weight="bold">🩺 医生式排查</text>
+    <text x="675" y="125" text-anchor="middle" fill="#e8ecf3" font-size="18">先量体温，再问病史</text>
+    <text x="675" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">看化验单，才下诊断</text>
+    <text x="675" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">大部分故障，前两步就定位</text>
+    <text x="675" y="245" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">5 分钟确诊，1 条命令治愈</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 五步法 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">01 · 急诊五步法</div>
+  <h2>医生看病也是这个顺序 🏥</h2>
+  <p class="sub">别一头扎进日志，按流程走</p>
+  <svg viewBox="0 0 900 280">
+    <rect x="10" y="30" width="160" height="180" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+    <text x="90" y="68" text-anchor="middle" font-size="26" font-weight="bold" fill="#2f6fed">1</text>
+    <text x="90" y="102" text-anchor="middle" fill="#e8ecf3" font-size="17" font-weight="bold">望 · 看状态</text>
+    <text x="90" y="130" text-anchor="middle" fill="#9fb0c9" font-size="13">量体温</text>
+    <text x="90" y="158" text-anchor="middle" fill="#7ee787" font-size="12">get pods</text>
+    <rect x="190" y="30" width="160" height="180" rx="14" fill="#1a2334" stroke="#ffd54a" stroke-width="2"/>
+    <text x="270" y="68" text-anchor="middle" font-size="26" font-weight="bold" fill="#ffd54a">2</text>
+    <text x="270" y="102" text-anchor="middle" fill="#e8ecf3" font-size="17" font-weight="bold">闻 · 看事件</text>
+    <text x="270" y="130" text-anchor="middle" fill="#9fb0c9" font-size="13">问哪里不舒服</text>
+    <text x="270" y="158" text-anchor="middle" fill="#7ee787" font-size="12">describe</text>
+    <rect x="370" y="30" width="160" height="180" rx="14" fill="#1a2334" stroke="#ff6b6b" stroke-width="2"/>
+    <text x="450" y="68" text-anchor="middle" font-size="26" font-weight="bold" fill="#ff6b6b">3</text>
+    <text x="450" y="102" text-anchor="middle" fill="#e8ecf3" font-size="17" font-weight="bold">问 · 看日志</text>
+    <text x="450" y="130" text-anchor="middle" fill="#9fb0c9" font-size="13">看化验单</text>
+    <text x="450" y="158" text-anchor="middle" fill="#7ee787" font-size="12">logs --previous</text>
+    <rect x="550" y="30" width="160" height="180" rx="14" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="630" y="68" text-anchor="middle" font-size="26" font-weight="bold" fill="#8b5cf6">4</text>
+    <text x="630" y="102" text-anchor="middle" fill="#e8ecf3" font-size="17" font-weight="bold">切 · 看连接</text>
+    <text x="630" y="130" text-anchor="middle" fill="#9fb0c9" font-size="13">测心电图</text>
+    <text x="630" y="158" text-anchor="middle" fill="#7ee787" font-size="12">exec curl</text>
+    <rect x="730" y="30" width="160" height="180" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+    <text x="810" y="68" text-anchor="middle" font-size="26" font-weight="bold" fill="#5dd97c">5</text>
+    <text x="810" y="102" text-anchor="middle" fill="#e8ecf3" font-size="17" font-weight="bold">查 · 看资源</text>
+    <text x="810" y="130" text-anchor="middle" fill="#9fb0c9" font-size="13">查血常规</text>
+    <text x="810" y="158" text-anchor="middle" fill="#7ee787" font-size="12">top / df -h</text>
+    <!-- arrows -->
+    <text x="183" y="125" text-anchor="middle" fill="#5f7392" font-size="24">➜</text>
+    <text x="363" y="125" text-anchor="middle" fill="#5f7392" font-size="24">➜</text>
+    <text x="543" y="125" text-anchor="middle" fill="#5f7392" font-size="24">➜</text>
+    <text x="723" y="125" text-anchor="middle" fill="#5f7392" font-size="24">➜</text>
+    <text x="450" y="250" text-anchor="middle" fill="#9fb0c9" font-size="16">核心原则：<tspan fill="#ffd54a" font-weight="bold">先看状态码，再看日志，最后才进容器</tspan></text>
+  </svg>
+  <p class="footer-note">大部分病人在第 1、2 步就能确诊 —— 状态码就是体温计，Events 就是病人的自述</p>
+</div>
+
+<!-- SECTION 3: CrashLoopBackOff -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">02 · 反复晕倒的病人</div>
+  <h2>CrashLoopBackOff：看体检报告 📋</h2>
+  <p class="sub">启动 → 崩溃 → 重启，循环往复 —— 关键看「上次晕倒前」的录像</p>
+  <div class="cmd">kubectl logs &lt;pod&gt; --previous   # --previous = 上次崩溃前的监控录像 📼
+kubectl describe pod &lt;pod&gt; | grep "Last State"   # 体检报告：退出码</div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🍖</div>
+      <b style="font-size:18px;color:#ff6b6b">退出码 137 = 撑到了</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">OOMKilled，房间太小<br>病人东西太多被抬走<br><span class="em">处方：加大内存 limits</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🦠</div>
+      <b style="font-size:18px;color:#ffd54a">退出码 1 = 自身旧疾</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">应用自己崩了<br>代码 bug 或配置错误<br><span class="em">处方：查日志修代码/配置</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🩺</div>
+      <b style="font-size:18px;color:#2f6fed">退出码 0 = 体检太严</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">Liveness Probe 太激进<br>人还没醒就判死刑<br><span class="em">处方：放宽 initialDelay</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: 进不了门 -->
+<div class="section">
+  <div class="tag" style="background:#2f6fed">03 · 进不了门的病人</div>
+  <h2>挂不上号 &amp; 排不到床位 🚪</h2>
+  <p class="sub">这两类病，容器压根没启动</p>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">💊</div>
+      <b style="font-size:19px;color:#ffd54a">ImagePullBackOff<br>药房拿不到药</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px;line-height:1.7">
+        药名写错 → 镜像名 / Tag 打错<br>
+        药房要会员卡 → 缺 imagePullSecrets<br>
+        药房太远 → 私有仓库网络不通<br>
+        <span class="ok">处方：核对药名 + 办会员卡</span>
+      </p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:44px">🛏️</div>
+      <b style="font-size:19px;color:#8b5cf6">Pending<br>排不到床位</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px;line-height:1.7">
+        床位不够 → Insufficient memory<br>
+        这层楼不让进 → untolerated taint<br>
+        指定病房不存在 → nodeSelector 不匹配<br>
+        <span class="ok">处方：加床 / 加容忍 / 改标签</span>
+      </p>
+    </div>
+  </div>
+  <div class="cmd" style="margin-top:20px">kubectl describe pod &lt;pod&gt; | tail -5
+# 0/5 nodes available: 3 Insufficient memory, 2 untolerated taint ← 病因一目了然</div>
+</div>
+
+<!-- SECTION 5: 网络故障 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">04 · 电话打不通</div>
+  <h2>Service 不通 = 总机接线问题 ☎️</h2>
+  <p class="sub">病人好好的，是「转接环节」出了毛病</p>
+  <svg viewBox="0 0 900 260">
+    <!-- pod -->
+    <rect x="30" y="40" width="230" height="150" rx="16" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="145" y="90" text-anchor="middle" font-size="30">🧍</text>
+    <text x="145" y="125" text-anchor="middle" fill="#5dd97c" font-size="19" font-weight="bold">病人 Pod</text>
+    <text x="145" y="158" text-anchor="middle" fill="#9fb0c9" font-size="14">Running，本人健康</text>
+    <!-- svc -->
+    <rect x="335" y="40" width="230" height="150" rx="16" fill="#1a2e3a" stroke="#2f6fed" stroke-width="3"/>
+    <text x="450" y="90" text-anchor="middle" font-size="30">☎️</text>
+    <text x="450" y="125" text-anchor="middle" fill="#2f6fed" font-size="19" font-weight="bold">Service 总机</text>
+    <text x="450" y="158" text-anchor="middle" fill="#9fb0c9" font-size="14">按分机名单转接</text>
+    <!-- endpoints -->
+    <rect x="640" y="40" width="230" height="150" rx="16" fill="#3a2e1a" stroke="#ffd54a" stroke-width="3"/>
+    <text x="755" y="90" text-anchor="middle" font-size="30">📋</text>
+    <text x="755" y="125" text-anchor="middle" fill="#ffd54a" font-size="19" font-weight="bold">Endpoints 名单</text>
+    <text x="755" y="158" text-anchor="middle" fill="#9fb0c9" font-size="14">只有 Ready 的才上榜</text>
+    <!-- arrows -->
+    <path d="M 260 115 L 330 115" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 330 115 l -12 -7 l 0 14 z" fill="#5f7392"/>
+    <path d="M 565 115 L 635 115" stroke="#5f7392" stroke-width="3"/>
+    <path d="M 635 115 l -12 -7 l 0 14 z" fill="#5f7392"/>
+    <text x="450" y="235" text-anchor="middle" fill="#e8ecf3" font-size="17">不通先查名单：<tspan fill="#ff6b6b" font-weight="bold">名单是空的</tspan> = Selector 没匹配 · <tspan fill="#ff6b6b" font-weight="bold">502</tspan> = 前台 Ingress 转接失败 · <tspan fill="#ff6b6b" font-weight="bold">域名解不了</tspan> = 查号台 CoreDNS 罢工</text>
+  </svg>
+  <div class="cmd" style="margin-top:20px">kubectl get endpoints &lt;svc&gt;   # 第一步永远先看分机名单
+# &lt;none&gt; ← 名单是空的！Selector 写错或 Pod 没 Ready ✅</div>
+</div>
+
+<!-- SECTION 6: Node NotReady -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c; color:#122b1e">05 · 整层楼失联</div>
+  <h2>Node NotReady：整层楼停电 ⚡</h2>
+  <p class="sub">楼上所有病人（Pod）被紧急转移（驱逐）</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">🧠</div>
+      <b style="font-size:18px;color:#ff6b6b">MemoryPressure</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">楼里挤爆了<br>血糖（内存）见底<br><span class="em">病重的租客先被清退</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">📦</div>
+      <b style="font-size:18px;color:#ffd54a">DiskPressure</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">仓库（镜像/日志）塞满<br>东西没地方放<br><span class="em">先扔没用过的旧镜子</span></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:40px">📵</div>
+      <b style="font-size:18px;color:#8b5cf6">kubelet 失联</b>
+      <p style="color:#9fb0c9;font-size:15px;margin-top:6px">楼管联系不上<br>整层楼失控<br><span class="em">SSH 上去看楼管日志</span></p>
+    </div>
+  </div>
+  <div class="cmd" style="margin-top:20px">ssh node-03
+systemctl status kubelet   # 楼管在不在岗？
+df -h                      # 仓库爆没爆？</div>
+</div>
+
+<!-- SECTION 7: 速查表总结 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a; color:#1a2334">06 · 收藏级速查表</div>
+  <h2>症状对照表，存手机里 📱</h2>
+  <p class="sub">出故障别慌，先对表再开药</p>
+  <div class="grid3">
+    <div class="pill"><b>反复崩溃</b>logs --previous · 看退出码</div>
+    <div class="pill"><b>镜像拉不到</b>describe · 核对镜像名</div>
+    <div class="pill"><b>一直 Pending</b>describe tail · 床位/污点</div>
+    <div class="pill"><b>Service 不通</b>get endpoints · 看名单</div>
+    <div class="pill"><b>Ingress 502</b>看 Controller 日志</div>
+    <div class="pill"><b>Node 失联</b>describe node Conditions</div>
+  </div>
+  <div class="card" style="text-align:center;margin-top:24px">
+    <p style="font-size:24px; line-height:1.6">
+    <span style="color:#2f6fed;font-weight:700">望</span> 看状态 ·
+    <span style="color:#ffd54a;font-weight:700">闻</span> 看事件 ·
+    <span style="color:#ff6b6b;font-weight:700">问</span> 看日志 ·
+    <span style="color:#8b5cf6;font-weight:700">切</span> 看连接 ·
+    <span style="color:#5dd97c;font-weight:700">查</span> 看资源</p>
+    <p class="footer-note" style="margin-top:16px">系列 37 篇完结 🎓 K8s 不是学出来的，是用出来的 —— 速查表在手，凌晨告警不慌</p>
+  </div>
+  <div class="cmd">EOF · 从零开始学 Kubernetes · 全系列完 🚀</div>
+</div>
+
+</body>
+</html>

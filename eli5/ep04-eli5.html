@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拆开 K8s 引擎盖：架构一图流</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#0e1421; color:#e8ecf3; }
+  .section { max-width:1000px; margin:0 auto; padding:56px 40px; border-bottom:14px solid #0e1421; }
+  .tag { display:inline-block; background:#2f6fed; color:#fff; font-size:15px; font-weight:700; padding:6px 16px; border-radius:20px; margin-bottom:18px; letter-spacing:1px; }
+  h1 { font-size:44px; line-height:1.25; margin-bottom:14px; }
+  h2 { font-size:32px; margin-bottom:10px; color:#fff; }
+  .sub { font-size:18px; color:#9fb0c9; margin-bottom:36px; }
+  .em { color:#ffd54a; font-weight:700; }
+  .ok { color:#5dd97c; font-weight:700; }
+  .bad { color:#ff6b6b; font-weight:700; }
+  .card { background:#1a2334; border-radius:20px; padding:32px; margin-bottom:22px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  svg { display:block; max-width:100%; height:auto; }
+  .footer-note { font-size:15px; color:#8496b3; margin-top:14px; }
+  .cmd { font-family:"SF Mono",Consolas,monospace; background:#0a0f1a; border:1px solid #2a3a55; border-radius:10px; padding:10px 16px; color:#7ee787; white-space:pre-wrap; }
+  .pill { display:inline-block; background:#233248; border-radius:12px; padding:14px 18px; text-align:center; }
+  .pill b { display:block; font-size:20px; color:#ffd54a; margin-bottom:4px; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1: 封面 -->
+<div class="section">
+  <div class="tag">K8s 系列 · 第 4 篇</div>
+  <h1>拆开 K8s 引擎盖：<br>架构一图流</h1>
+  <p class="sub">前三篇学"怎么开车"，这一篇看"引擎怎么转"。<br>一个类比讲透：K8s = 一家公司</p>
+  <svg viewBox="0 0 900 320">
+    <!-- control plane -->
+    <rect x="30" y="30" width="400" height="260" rx="20" fill="#1a2334" stroke="#ffd54a" stroke-width="3"/>
+    <text x="230" y="72" text-anchor="middle" fill="#ffd54a" font-size="24" font-weight="bold">🧠 控制平面 = 大脑</text>
+    <text x="230" y="104" text-anchor="middle" fill="#9fb0c9" font-size="16">只做决策，不干活</text>
+    <g font-size="17" fill="#e8ecf3">
+      <text x="230" y="145" text-anchor="middle">🛎️ 前台 · 🗄️ 档案室</text>
+      <text x="230" y="182" text-anchor="middle">📋 调度员 · 👨‍💼 运营经理</text>
+    </g>
+    <text x="230" y="245" text-anchor="middle" fill="#ffd54a" font-size="18">总部管理层 👔</text>
+    <!-- data plane -->
+    <rect x="470" y="30" width="400" height="260" rx="20" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+    <text x="670" y="72" text-anchor="middle" fill="#5dd97c" font-size="24" font-weight="bold">💪 数据平面 = 四肢</text>
+    <text x="670" y="104" text-anchor="middle" fill="#9fb0c9" font-size="16">只管执行，不问为什么</text>
+    <g font-size="17" fill="#e8ecf3">
+      <text x="670" y="145" text-anchor="middle">🤵 车间主任 · 🛡️ 网络保安</text>
+      <text x="670" y="182" text-anchor="middle">🏭 生产机器（容器运行时）</text>
+    </g>
+    <text x="670" y="245" text-anchor="middle" fill="#5dd97c" font-size="18">每台机器上的员工 🔧</text>
+  </svg>
+</div>
+
+<!-- SECTION 2: 控制平面四人组 -->
+<div class="section">
+  <div class="tag" style="background:#ffd54a;color:#1a2334">01 · 大脑</div>
+  <h2>控制平面四人组</h2>
+  <p class="sub">Meet the bosses —— 出问题先想"该找谁"</p>
+  <svg viewBox="0 0 900 440">
+    <!-- API Server -->
+    <rect x="40" y="30" width="400" height="170" rx="18" fill="#1a2334" stroke="#2f6fed" stroke-width="3"/>
+    <text x="240" y="72" text-anchor="middle" font-size="34">🛎️</text>
+    <text x="240" y="108" text-anchor="middle" fill="#2f6fed" font-size="21" font-weight="bold">API Server = 前台</text>
+    <text x="240" y="140" text-anchor="middle" fill="#e8ecf3" font-size="16">唯一的入口，所有请求必经</text>
+    <text x="240" y="172" text-anchor="middle" fill="#9fb0c9" font-size="15">查证件 → 查权限 → 登记存档</text>
+    <!-- etcd -->
+    <rect x="470" y="30" width="400" height="170" rx="18" fill="#1a2334" stroke="#ff6b6b" stroke-width="3"/>
+    <text x="670" y="72" text-anchor="middle" font-size="34">🗄️</text>
+    <text x="670" y="108" text-anchor="middle" fill="#ff6b6b" font-size="21" font-weight="bold">etcd = 档案室</text>
+    <text x="670" y="140" text-anchor="middle" fill="#e8ecf3" font-size="16">集群所有状态都在这</text>
+    <text x="670" y="172" text-anchor="middle" fill="#9fb0c9" font-size="15">丢了它 = 公司失忆 💥</text>
+    <!-- Scheduler -->
+    <rect x="40" y="230" width="400" height="170" rx="18" fill="#1a2334" stroke="#8b5cf6" stroke-width="3"/>
+    <text x="240" y="272" text-anchor="middle" font-size="34">📋</text>
+    <text x="240" y="308" text-anchor="middle" fill="#8b5cf6" font-size="21" font-weight="bold">Scheduler = 调度员</text>
+    <text x="240" y="340" text-anchor="middle" fill="#e8ecf3" font-size="16">决定新员工坐哪个工位</text>
+    <text x="240" y="372" text-anchor="middle" fill="#9fb0c9" font-size="15">先淘汰不合格的 → 再打分选最优</text>
+    <!-- Controller Mgr -->
+    <rect x="470" y="230" width="400" height="170" rx="18" fill="#1a2334" stroke="#5dd97c" stroke-width="3"/>
+    <text x="670" y="272" text-anchor="middle" font-size="34">👨‍💼</text>
+    <text x="670" y="308" text-anchor="middle" fill="#5dd97c" font-size="21" font-weight="bold">Controller Mgr = 运营经理</text>
+    <text x="670" y="340" text-anchor="middle" fill="#e8ecf3" font-size="16">盯着计划 vs 现实的差距</text>
+    <text x="670" y="372" text-anchor="middle" fill="#9fb0c9" font-size="15">说好 3 个人，少一个立刻补</text>
+  </svg>
+  <div class="card" style="text-align:center">
+    <p style="font-size:20px">铁律：组件之间<span class="em">不私下沟通</span>，一切通过 API Server 中转</p>
+  </div>
+</div>
+
+<!-- SECTION 3: 数据平面三人组 -->
+<div class="section">
+  <div class="tag" style="background:#5dd97c;color:#122b1e">02 · 四肢</div>
+  <h2>每台机器上的三人组</h2>
+  <p class="sub">Worker 节点标配，缺一不可</p>
+  <div class="grid3">
+    <div class="card" style="text-align:center;margin-bottom:0">
+      <div style="font-size:46px">🤵</div>
+      <b style="font-size:20px;color:#ffd54a">kubelet</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">车间主任<br>接总部指令，管本机容器<br><span class="ok">只执行，不调度</span></p>
+    </div>
+    <div class="card" style="text-align:center;margin-bottom:0">
+      <div style="font-size:46px">🛡️</div>
+      <b style="font-size:20px;color:#ffd54a">kube-proxy</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">网络保安<br>设路标转发流量<br><span class="ok">Service 靠它工作</span></p>
+    </div>
+    <div class="card" style="text-align:center;margin-bottom:0">
+      <div style="font-size:46px">🏭</div>
+      <b style="font-size:20px;color:#ffd54a">容器运行时</b>
+      <p style="color:#9fb0c9;font-size:16px;margin-top:8px">生产机器<br>真正跑容器的地方<br><span class="ok">主流：containerd</span></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px;text-align:center">
+    <p style="font-size:20px">kubelet 挂了会怎样？<br><span style="color:#9fb0c9;font-size:17px">现有容器照跑，但新指令没人执行、健康没人汇报 🚨</span></p>
+  </div>
+</div>
+
+<!-- SECTION 4: 一次 apply 的旅程 -->
+<div class="section">
+  <div class="tag" style="background:#8b5cf6">03 · 全流程</div>
+  <h2>kubectl apply 之后发生了什么</h2>
+  <p class="sub">16 步 · 7 个组件 · 全自动 —— 精简成 6 站</p>
+  <svg viewBox="0 0 900 520">
+    <g font-size="17">
+      <rect x="60" y="15" width="780" height="66" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+      <text x="90" y="42" fill="#e8ecf3">🧑‍💻 你：apply 一份 YAML</text>
+      <text x="90" y="68" fill="#9fb0c9" font-size="14">"我要 3 个 nginx Pod"</text>
+      <text x="450" y="105" text-anchor="middle" fill="#5f7392" font-size="24">⬇</text>
+      <rect x="60" y="115" width="780" height="66" rx="14" fill="#1a2334" stroke="#2f6fed" stroke-width="2"/>
+      <text x="90" y="142" fill="#e8ecf3">🛎️ API Server：验证 + 存进 etcd</text>
+      <text x="90" y="168" fill="#9fb0c9" font-size="14">它只"记账"，不干活 —— 声明式</text>
+      <text x="450" y="205" text-anchor="middle" fill="#5f7392" font-size="24">⬇</text>
+      <rect x="60" y="215" width="780" height="66" rx="14" fill="#1a2334" stroke="#5dd97c" stroke-width="2"/>
+      <text x="90" y="242" fill="#e8ecf3">👨‍💼 Deployment Controller：发现 0 ≠ 3</text>
+      <text x="90" y="268" fill="#9fb0c9" font-size="14">创建 3 个 Pod（还没分配机器）</text>
+      <text x="450" y="305" text-anchor="middle" fill="#5f7392" font-size="24">⬇</text>
+      <rect x="60" y="315" width="780" height="66" rx="14" fill="#1a2334" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="90" y="342" fill="#e8ecf3">📋 Scheduler：过滤 → 打分 → 指定节点</text>
+      <text x="90" y="368" fill="#9fb0c9" font-size="14">在 Pod 名单上写下"去 2 号楼"</text>
+      <text x="450" y="405" text-anchor="middle" fill="#5f7392" font-size="24">⬇</text>
+      <rect x="60" y="415" width="780" height="66" rx="14" fill="#122b1e" stroke="#5dd97c" stroke-width="3"/>
+      <text x="90" y="442" fill="#e8ecf3">🤵 kubelet：拉镜像 → 启动容器 → 汇报</text>
+      <text x="90" y="468" fill="#9fb0c9" font-size="14">🛡️ kube-proxy 顺手更新转发路标</text>
+    </g>
+    <text x="450" y="510" text-anchor="middle" fill="#5dd97c" font-size="20" font-weight="bold">kubectl get pods → 3/3 Running ✅</text>
+  </svg>
+</div>
+
+<!-- SECTION 5: Watch + 控制循环 -->
+<div class="section">
+  <div class="tag" style="background:#ff6b6b">04 · 心脏</div>
+  <h2>驱动一切的：Watch + 控制循环</h2>
+  <p class="sub">没人下命令，它们自己在盯 —— 全天候</p>
+  <svg viewBox="0 0 900 340">
+    <!-- loop -->
+    <circle cx="250" cy="170" r="120" fill="none" stroke="#5dd97c" stroke-width="5" stroke-dasharray="14 10"/>
+    <text x="250" y="120" text-anchor="middle" fill="#ffd54a" font-size="22" font-weight="bold">控制循环 🔁</text>
+    <text x="250" y="160" text-anchor="middle" fill="#e8ecf3" font-size="18">读期望状态</text>
+    <text x="250" y="195" text-anchor="middle" fill="#e8ecf3" font-size="18">对比现实</text>
+    <text x="250" y="230" text-anchor="middle" fill="#5dd97c" font-size="18">不一致 → 修正</text>
+    <!-- watch -->
+    <rect x="480" y="60" width="380" height="220" rx="18" fill="#1a2334" stroke="#2f6fed" stroke-width="3"/>
+    <text x="670" y="105" text-anchor="middle" fill="#2f6fed" font-size="22" font-weight="bold">👁️ Watch 机制</text>
+    <text x="670" y="145" text-anchor="middle" fill="#e8ecf3" font-size="17">etcd 数据一变 → 主动广播</text>
+    <text x="670" y="180" text-anchor="middle" fill="#9fb0c9" font-size="16">所有组件都在"听"</text>
+    <text x="670" y="225" text-anchor="middle" fill="#ffd54a" font-size="17">不是轮询催问，是订阅推送 📡</text>
+    <text x="670" y="258" text-anchor="middle" fill="#9fb0c9" font-size="14">（不然 etcd 会被问爆）</text>
+    <!-- arrow -->
+    <text x="440" y="180" text-anchor="middle" fill="#5f7392" font-size="40">+</text>
+  </svg>
+  <div class="card" style="text-align:center">
+    <p style="font-size:22px;line-height:1.6">K8s 所有自动化的本质：<br><span class="em">Watch（感知变化）</span> + <span class="ok">控制循环（拉回正轨）</span></p>
+  </div>
+</div>
+
+<!-- SECTION 6: 总结 -->
+<div class="section">
+  <div class="tag">05 · 总结</div>
+  <h2>一张速查表带走</h2>
+  <p class="sub">下次出问题，知道该"找谁"了</p>
+  <div class="grid2">
+    <div class="pill" style="width:100%"><b>API Server 🛎️</b>唯一前台，一切必经</div>
+    <div class="pill" style="width:100%"><b>etcd 🗄️</b>档案室，集群的记忆</div>
+    <div class="pill" style="width:100%"><b>Scheduler 📋</b>淘汰 + 打分，分配工位</div>
+    <div class="pill" style="width:100%"><b>Controller 👨‍💼</b>盯着差距，自动修正</div>
+    <div class="pill" style="width:100%"><b>kubelet 🤵</b>车间主任，只管执行</div>
+    <div class="pill" style="width:100%"><b>kube-proxy 🛡️</b>网络保安，转发流量</div>
+  </div>
+  <div class="card" style="margin-top:24px;text-align:center">
+    <p style="font-size:23px;line-height:1.6">组件各司其职，通过 <span class="em">etcd</span> 协调<br>就像运转良好的公司 —— 谁也不认识谁，但活全干完了 🏢</p>
+  </div>
+  <div class="cmd">下集预告：深入 Pod —— 宿舍里的隐形室友 Pause、Sidecar 模式、资源配额、健康检查 🛏️</div>
+</div>
+
+</body>
+</html>

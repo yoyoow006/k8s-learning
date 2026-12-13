@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELI5：比特币如何运转？会崩盘吗？</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#0d1b2a; color:#e0e6ed; }
+  .hero { text-align:center; padding:70px 20px 50px; background:linear-gradient(160deg,#0d1b2a,#1b3a5c); }
+  .hero h1 { font-size:clamp(28px,5vw,52px); color:#f7931a; margin-bottom:16px; }
+  .hero p { font-size:clamp(16px,2.4vw,22px); color:#9fb3c8; }
+  .section { max-width:1000px; margin:60px auto; padding:0 20px; }
+  .card { background:#152640; border-radius:24px; padding:40px 24px; margin-bottom:40px; }
+  .card h2 { text-align:center; font-size:clamp(22px,3.5vw,34px); color:#f7931a; margin-bottom:8px; }
+  .card .sub { text-align:center; color:#9fb3c8; font-size:18px; margin-bottom:36px; }
+  svg { width:100%; height:auto; display:block; }
+  .big { font-size:34px; font-weight:700; fill:#fff; }
+  .mid { font-size:20px; fill:#c8d6e5; }
+  .sm { font-size:15px; fill:#9fb3c8; }
+  .orange { fill:#f7931a; }
+  .green { fill:#4ade80; }
+  .red { fill:#f87171; }
+  .blue { fill:#60a5fa; }
+  .answer { text-align:center; font-size:clamp(20px,3vw,30px); font-weight:700; color:#4ade80; line-height:1.6; }
+  .answer .warn { color:#f87171; }
+  .footer { text-align:center; color:#5a7184; padding:30px 20px 60px; font-size:14px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>₿ 比特币是怎么运转的？</h1>
+  <p>谁发币 · 谁维护 · 矿工挖完之后会崩盘吗？</p>
+</div>
+
+<!-- ═══════════ 1. 发行逻辑 ═══════════ -->
+<div class="section">
+  <div class="card">
+    <h2>① 发行逻辑：像挖金矿</h2>
+    <p class="sub">没有央行印钞，币是"挖"出来的</p>
+    <svg viewBox="0 0 900 420">
+      <!-- miner -->
+      <rect x="60" y="60" width="220" height="300" rx="20" fill="#1b3a5c"/>
+      <text x="170" y="130" text-anchor="middle" class="big orange">⛏️ 矿工</text>
+      <text x="170" y="180" text-anchor="middle" class="mid">算力解数学题</text>
+      <text x="170" y="220" text-anchor="middle" class="mid">≈ 10 分钟一场</text>
+      <text x="170" y="280" text-anchor="middle" class="sm">全世界比谁先算出</text>
+      <!-- arrow -->
+      <path d="M 300 210 L 380 210" stroke="#f7931a" stroke-width="6" marker-end="url(#ar)"/>
+      <!-- coin -->
+      <rect x="390" y="120" width="220" height="180" rx="20" fill="#1b3a5c"/>
+      <text x="500" y="190" text-anchor="middle" class="big orange">₿ +3.125</text>
+      <text x="500" y="240" text-anchor="middle" class="sm">记账冠军的奖金</text>
+      <!-- halving -->
+      <path d="M 620 210 L 690 210" stroke="#f7931a" stroke-width="6" marker-end="url(#ar)"/>
+      <rect x="700" y="80" width="170" height="260" rx="20" fill="#1b3a5c"/>
+      <text x="785" y="130" text-anchor="middle" class="mid green">每 4 年减半</text>
+      <text x="785" y="185" text-anchor="middle" class="sm">2009: 50</text>
+      <text x="785" y="220" text-anchor="middle" class="sm">2024: 3.125</text>
+      <text x="785" y="255" text-anchor="middle" class="sm">2028: 1.5625</text>
+      <text x="785" y="310" text-anchor="middle" class="sm red">上限 2100 万</text>
+      <defs>
+        <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="none" stroke="#f7931a" stroke-width="2"/>
+        </marker>
+      </defs>
+    </svg>
+    <p class="answer">奖越发越少 → 总量锁死 2100 万，绝不超发</p>
+  </div>
+</div>
+
+<!-- ═══════════ 2. 全球如何维护 ═══════════ -->
+<div class="section">
+  <div class="card">
+    <h2>② 谁来维护这套系统？</h2>
+    <p class="sub">没有老板，靠全球几万个节点互相监督</p>
+    <svg viewBox="0 0 900 460">
+      <!-- central node: ledger -->
+      <circle cx="450" cy="220" r="110" fill="#1b3a5c" stroke="#f7931a" stroke-width="4"/>
+      <text x="450" y="205" text-anchor="middle" class="big orange">📒 一本账</text>
+      <text x="450" y="250" text-anchor="middle" class="sm">每个节点存完整副本</text>
+      <text x="450" y="278" text-anchor="middle" class="sm">改账 = 修改自己+</text>
+      <text x="450" y="300" text-anchor="middle" class="sm">9999 份副本，不可能</text>
+      <!-- satellite nodes -->
+      <g>
+        <circle cx="120" cy="90" r="45" fill="#1b3a5c" stroke="#60a5fa" stroke-width="3"/>
+        <text x="120" y="85" text-anchor="middle" font-size="26">💻</text>
+        <text x="120" y="112" text-anchor="middle" class="sm" fill="#60a5fa">节点</text>
+        <circle cx="780" cy="90" r="45" fill="#1b3a5c" stroke="#60a5fa" stroke-width="3"/>
+        <text x="780" y="85" text-anchor="middle" font-size="26">💻</text>
+        <text x="780" y="112" text-anchor="middle" class="sm" fill="#60a5fa">节点</text>
+        <circle cx="120" cy="360" r="45" fill="#1b3a5c" stroke="#60a5fa" stroke-width="3"/>
+        <text x="120" y="355" text-anchor="middle" font-size="26">💻</text>
+        <text x="120" y="382" text-anchor="middle" class="sm" fill="#60a5fa">节点</text>
+        <circle cx="780" cy="360" r="45" fill="#1b3a5c" stroke="#60a5fa" stroke-width="3"/>
+        <text x="780" y="355" text-anchor="middle" font-size="26">💻</text>
+        <text x="780" y="382" text-anchor="middle" class="sm" fill="#60a5fa">节点</text>
+      </g>
+      <line x1="160" y1="120" x2="350" y2="165" stroke="#3b556e" stroke-width="3"/>
+      <line x1="740" y1="120" x2="550" y2="165" stroke="#3b556e" stroke-width="3"/>
+      <line x1="160" y1="330" x2="350" y2="280" stroke="#3b556e" stroke-width="3"/>
+      <line x1="740" y1="330" x2="550" y2="280" stroke="#3b556e" stroke-width="3"/>
+      <!-- rules -->
+      <rect x="270" y="400" width="360" height="50" rx="12" fill="#1b3a5c" stroke="#4ade80" stroke-width="2"/>
+      <text x="450" y="432" text-anchor="middle" class="mid" fill="#4ade80">规则写死在软件里，少数服从多数</text>
+    </svg>
+    <p class="answer">没有服务器可以被关掉 → 全球 1 万+ 副本互相校验</p>
+  </div>
+</div>
+
+<!-- ═══════════ 3. 矿工收入 = 奖金 + 手续费 ═══════════ -->
+<div class="section">
+  <div class="card">
+    <h2>③ 矿工为什么肯干活？</h2>
+    <p class="sub">工资 = 区块奖金 + 小费（手续费）</p>
+    <svg viewBox="0 0 900 340">
+      <rect x="70" y="80" width="330" height="180" rx="20" fill="#1b3a5c" stroke="#f7931a" stroke-width="3"/>
+      <text x="235" y="145" text-anchor="middle" class="big orange">💰 奖金</text>
+      <text x="235" y="195" text-anchor="middle" class="sm">今天占收入 ~99%</text>
+      <text x="235" y="225" text-anchor="middle" class="sm red">但每 4 年减半 → 趋向 0</text>
+      <text x="420" y="180" text-anchor="middle" font-size="44" fill="#f7931a">+</text>
+      <rect x="500" y="80" width="330" height="180" rx="20" fill="#1b3a5c" stroke="#4ade80" stroke-width="3"/>
+      <text x="665" y="145" text-anchor="middle" class="big green">🪙 手续费</text>
+      <text x="665" y="195" text-anchor="middle" class="sm">用户转账时付的"小费"</text>
+      <text x="665" y="225" text-anchor="middle" class="sm green">网络越忙，小费越高</text>
+      <rect x="270" y="290" width="360" height="50" rx="12" fill="#1b3a5c" stroke="#60a5fa" stroke-width="2"/>
+      <text x="450" y="322" text-anchor="middle" class="mid" fill="#60a5fa">矿工不干活 = 没人打包交易</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ═══════════ 4. 崩盘问题 ═══════════ -->
+<div class="section">
+  <div class="card">
+    <h2>④ 2140 年挖完，矿工跑光，会崩盘吗？</h2>
+    <p class="sub">先给答案，再看推理</p>
+    <svg viewBox="0 0 900 480">
+      <!-- Q1 -->
+      <rect x="60" y="40" width="780" height="180" rx="20" fill="#1b3a5c"/>
+      <text x="450" y="95" text-anchor="middle" class="mid">❓ 担忧：没奖金 → 矿工亏本退出 → 没人记账 → 网络瘫痪</text>
+      <text x="450" y="150" text-anchor="middle" class="big green">关键：不是"某天突然挖完"</text>
+      <text x="450" y="195" text-anchor="middle" class="sm">奖金是 4 年减半慢慢缩到 0，手续费同步缓慢补位，有 100+ 年过渡期</text>
+      <!-- Q2 -->
+      <rect x="60" y="260" width="780" height="180" rx="20" fill="#1b3a5c"/>
+      <text x="450" y="315" text-anchor="middle" class="big green">矿工不会全跑：手续费自动涨价兜底</text>
+      <text x="450" y="370" text-anchor="middle" class="sm">亏本的退出 → 算力下降 → 打包竞争减少 → 手续费降低，剩下的人又有的赚</text>
+      <text x="450" y="410" text-anchor="middle" class="sm">这就是自动调节：像体温，冷了缩、热了出汗</text>
+    </svg>
+    <p class="answer">
+      ✅ 短期看：<span class="answer">不会因为"挖完"而崩盘</span><br><br>
+      ⚠️ 真正的风险：<span class="warn">手续费能否长期撑起足够算力</span> —— 这是学界还在争论的开放问题<br><br>
+      🛡️ 现实缓冲：挖完要到 2140 年，且币价若足够高，手续费总额（币价×笔数）也会水涨船高
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════ 5. 一图总结 ═══════════ -->
+<div class="section">
+  <div class="card">
+    <h2>⑤ 一句话总结</h2>
+    <svg viewBox="0 0 900 200">
+      <rect x="40" y="50" width="820" height="100" rx="20" fill="#1b3a5c" stroke="#f7931a" stroke-width="3"/>
+      <text x="450" y="95" text-anchor="middle" class="mid" fill="#f7931a">比特币 = 一本没人能改的全球账本</text>
+      <text x="450" y="135" text-anchor="middle" class="sm">发币靠挖矿（限量）· 稳定靠共识（万人副本）· 未来靠手续费（自动调价）</text>
+    </svg>
+  </div>
+</div>
+
+<div class="footer">ELI5 · 仅为科普，不构成投资建议 · 2026</div>
+</body>
+</html>
